@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Топ-5 самых опасных торнадо — Алекс Хечоян</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=JetBrains+Mono:wght@400;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Russo+One&family=JetBrains+Mono:wght@400;700&family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
 /* ===== FIXED 16:9 STAGE (base) ===== */
 html,body{width:100%;height:100%;margin:0;overflow:hidden;background:var(--stage-bg,#000)}
@@ -84,7 +84,14 @@ img,video,canvas,svg{max-width:100%;max-height:100%}
 .meme .cap.bot{border-bottom:0;border-top:1px solid rgba(183,227,107,.22);color:var(--screen);margin-top:auto}
 .meme .pic{flex:1;display:flex;align-items:center;justify-content:center;padding:10px;min-height:0;background:#0a1407}
 .meme .pic img{max-width:100%;max-height:100%;object-fit:contain}
-.meme .pic img.crop{width:100%;height:100%;object-fit:cover;object-position:50% 92%}
+.meme .pic{position:relative}
+.ibox{position:relative;display:flex;max-width:100%;max-height:100%}
+.ibox img{display:block;max-width:100%;max-height:100%;object-fit:contain}
+.mtext{position:absolute;left:14px;right:14px;text-align:center;font-family:'Anton',Impact,sans-serif;
+  text-transform:uppercase;color:#fff;line-height:1.04;letter-spacing:.01em;pointer-events:none;
+  text-shadow:-3px -3px 0 #000,3px -3px 0 #000,-3px 3px 0 #000,3px 3px 0 #000,0 0 10px rgba(0,0,0,.6);font-size:38px}
+.mtext.top{top:14px}
+.mtext.bottom{bottom:14px}
 
 /* title slide */
 .t-device{position:absolute;left:130px;top:112px;width:1120px;border-radius:26px;
@@ -336,9 +343,14 @@ h1 em{font-style:normal;color:var(--volt)}
           </div>
           <div class="colR anim a3">
             <div class="meme">
-              <div class="cap">ME: IT'S JUST A LITTLE WINDY TODAY</div>
-              <div class="pic"><img class="crop" src="https://i.imgflip.com/2kbn1e.jpg" alt="Surprised Pikachu meme"></div>
-              <div class="cap bot">THE WIND: 301 MPH</div>
+              <div class="pic">
+                <span class="ibox">
+                  <img src="pikachu.jpg" alt="Surprised Pikachu meme">
+                  <span class="mtext top">it's just a little windy</span>
+                  <span class="mtext bottom">301 mph</span>
+                </span>
+              </div>
+              <div class="cap bot">BRIDGE CREEK, 1999 — WORLD WIND RECORD</div>
             </div>
           </div>
         </div>
@@ -376,9 +388,14 @@ h1 em{font-style:normal;color:var(--volt)}
           </div>
           <div class="colR anim a3">
             <div class="meme">
-              <div class="cap">THREE STATES IN ONE TORNADO</div>
-              <div class="pic"><img src="https://i.imgflip.com/1rsqmm.jpg" alt="Confused Psyduck meme"></div>
-              <div class="cap bot">PSYDUCK USED CONFUSION ON ITSELF</div>
+              <div class="pic">
+                <span class="ibox">
+                  <img src="https://i.imgflip.com/1rsqmm.jpg" alt="Confused Psyduck meme">
+                  <span class="mtext top">wait, which state am i in?</span>
+                  <span class="mtext bottom">yes</span>
+                </span>
+              </div>
+              <div class="cap bot">TRI-STATE, 1925 — 3.5 HOURS ON THE GROUND</div>
             </div>
           </div>
         </div>
@@ -512,12 +529,13 @@ addEventListener('resize',fit);fit();
 /* ---------- navigation ---------- */
 const slides=[...document.querySelectorAll('.slide')];
 let cur=0;
+let onSlideChange=null;
 const pos=document.getElementById('pos');
 function show(i){
   cur=Math.max(0,Math.min(slides.length-1,i));
   slides.forEach((s,k)=>s.classList.toggle('active',k===cur));
   pos.textContent=String(cur+1).padStart(2,'0')+'/'+String(slides.length).padStart(2,'0');
-  if(slides[cur].id!=='gameSlide') stopGame();
+  if(onSlideChange) onSlideChange(cur);
 }
 document.getElementById('next').onclick=()=>show(cur+1);
 document.getElementById('prev').onclick=()=>show(cur-1);
@@ -634,6 +652,7 @@ function idleFrame(){
 }
 pika.addEventListener('load',()=>{if(!running)idleFrame();});
 idleFrame();
+onSlideChange=(i)=>{ if(slides[i].id!=='gameSlide') stopGame(); };
 document.getElementById('gstart').onclick=startGame;
 if(location.search.includes('play')) addEventListener('load',()=>setTimeout(startGame,300));
 cv.addEventListener('mousedown',e=>{e.preventDefault(); if(state==='run')jump(); else startGame();});
