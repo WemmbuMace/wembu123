@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#090d1b" />
+<meta name="description" content="Интерактивная викторина для 8 класса: игры, школьная программа, эрудиция и логика." />
+<title>Викторина для 8 класса</title>
+<style>
+  :root {
+    --bg: #080c19;
+    --panel: rgba(19, 27, 51, .86);
+    --panel-2: rgba(26, 36, 67, .82);
+    --text: #f4f6ff;
+    --muted: #aab3d0;
+    --line: rgba(255,255,255,.11);
+    --a: #62e6d4;
+    --b: #a98bff;
+    --c: #ffbd69;
+    --good: #87e7a8;
+    --shadow: 0 28px 90px rgba(0,0,0,.42);
+  }
+  * { box-sizing: border-box; }
+  html, body { min-height: 100%; }
+  body {
+    margin: 0; color: var(--text); font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+    background:
+      radial-gradient(ellipse at 12% 12%, rgba(75, 92, 190, .22), transparent 33%),
+      radial-gradient(ellipse at 88% 82%, rgba(0, 193, 176, .14), transparent 30%),
+      linear-gradient(145deg, #080c19 0%, #10162b 52%, #090d1b 100%);
+    display: flex; align-items: center; justify-content: center; padding: 26px 16px; overflow-x: hidden;
+  }
+  body::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none; opacity: .18;
+    background-image: linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px);
+    background-size: 42px 42px; mask-image: linear-gradient(to bottom, black, transparent 90%);
+  }
+  .app { width: min(900px, 100%); position: relative; z-index: 1; }
+  .topbar { display:flex; justify-content:space-between; align-items:center; gap:16px; margin: 0 2px 15px; }
+  .brand { display:flex; align-items:center; gap:10px; color:#dce4ff; font-size:13px; letter-spacing:.13em; font-weight:800; text-transform:uppercase; }
+  .brand-mark { width:30px; height:30px; display:grid; place-items:center; border:1px solid rgba(98,230,212,.45); color:var(--a); border-radius:10px; box-shadow:0 0 24px rgba(98,230,212,.12); }
+  .tools { display:flex; gap:8px; }
+  .icon-btn { width:38px; height:38px; display:grid; place-items:center; color:var(--muted); border:1px solid var(--line); background:rgba(255,255,255,.035); border-radius:12px; cursor:pointer; transition:.2s; }
+  .icon-btn:hover { color:white; border-color:rgba(255,255,255,.3); background:rgba(255,255,255,.08); }
+  .shell { min-height: min(650px, calc(100vh - 115px)); background:linear-gradient(145deg, rgba(20,29,56,.94), rgba(12,18,38,.96)); border:1px solid rgba(255,255,255,.13); border-radius:28px; box-shadow:var(--shadow); overflow:hidden; position:relative; }
+  .shell::before { content:""; position:absolute; width:420px; height:420px; border-radius:50%; top:-300px; right:-110px; background:rgba(106,123,255,.12); filter:blur(4px); pointer-events:none; }
+  .progress-wrap { padding:22px 30px 0; position:relative; }
+  .progress-meta { display:flex; align-items:center; justify-content:space-between; gap:12px; color:var(--muted); font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
+  .progress-track { height:5px; width:100%; margin-top:13px; background:rgba(255,255,255,.08); border-radius:99px; overflow:hidden; }
+  .progress-bar { height:100%; width:0; border-radius:99px; background:linear-gradient(90deg,var(--a),var(--b)); box-shadow:0 0 18px rgba(98,230,212,.42); transition:width .35s ease; }
+  .content { min-height:490px; padding:48px 8.5% 42px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; position:relative; }
+  .eyebrow { color:var(--a); font-size:12px; font-weight:800; letter-spacing:.2em; text-transform:uppercase; margin-bottom:20px; }
+  .hero-icon { width:78px; height:78px; display:grid; place-items:center; font-size:36px; border-radius:24px; margin-bottom:26px; background:linear-gradient(145deg,rgba(98,230,212,.18),rgba(169,139,255,.13)); border:1px solid rgba(255,255,255,.13); box-shadow:0 14px 45px rgba(98,230,212,.08); }
+  h1 { font-size:clamp(34px,6vw,58px); line-height:1.04; letter-spacing:-.045em; margin:0; max-width:720px; }
+  .hero h1 span { color:var(--a); text-shadow:0 0 34px rgba(98,230,212,.22); }
+  .lead { color:var(--muted); font-size:16px; line-height:1.7; max-width:540px; margin:20px auto 0; }
+  .chips { display:flex; flex-wrap:wrap; justify-content:center; gap:9px; margin-top:30px; }
+  .chip { padding:9px 13px; border-radius:99px; font-size:12px; color:#dbe2fb; border:1px solid var(--line); background:rgba(255,255,255,.035); }
+  .tag { display:inline-flex; align-items:center; gap:8px; border-radius:99px; padding:9px 14px; font-size:12px; font-weight:800; letter-spacing:.07em; text-transform:uppercase; border:1px solid currentColor; margin-bottom:24px; }
+  .tag::before { content:""; width:7px; height:7px; background:currentColor; border-radius:50%; box-shadow:0 0 12px currentColor; }
+  .question { font-size:clamp(25px,4.2vw,39px); line-height:1.28; letter-spacing:-.025em; max-width:710px; font-weight:750; }
+  .number { color:rgba(255,255,255,.18); font-size:clamp(54px,10vw,100px); line-height:1; font-weight:900; letter-spacing:-.08em; margin-bottom:12px; }
+  .answer-label { color:var(--good); font-size:12px; font-weight:900; letter-spacing:.22em; text-transform:uppercase; margin-bottom:19px; }
+  .answer { font-size:clamp(30px,5vw,48px); line-height:1.18; font-weight:850; letter-spacing:-.035em; max-width:720px; color:#f7fff9; text-shadow:0 0 35px rgba(135,231,168,.13); }
+  .answer-note { color:var(--muted); font-size:14px; margin-top:16px; }
+  .footer { display:flex; align-items:center; justify-content:space-between; gap:14px; padding:0 30px 26px; }
+  .hint { color:rgba(201,210,238,.57); font-size:12px; }
+  .actions { display:flex; align-items:center; gap:10px; }
+  button { font:inherit; }
+  .btn { border:0; cursor:pointer; border-radius:14px; padding:14px 20px; font-weight:800; font-size:14px; transition:transform .18s, filter .18s, background .18s; }
+  .btn:hover { transform:translateY(-2px); filter:brightness(1.07); }
+  .btn:active { transform:translateY(0); }
+  .btn-primary { color:#07131b; background:linear-gradient(100deg,#75f0da,#9debd1); box-shadow:0 9px 26px rgba(98,230,212,.18); }
+  .btn-secondary { color:#e4e9ff; background:rgba(255,255,255,.06); border:1px solid var(--line); }
+  .btn:focus-visible, .icon-btn:focus-visible { outline:3px solid rgba(98,230,212,.65); outline-offset:3px; }
+  .hide { display:none !important; }
+  .category-games { color:var(--a); background:rgba(98,230,212,.08); }
+  .category-school { color:var(--b); background:rgba(169,139,255,.09); }
+  .category-mind { color:var(--c); background:rgba(255,189,105,.09); }
+  .done-mark { color:var(--good); font-size:58px; margin-bottom:20px; }
+  .toast { position:fixed; bottom:18px; left:50%; transform:translate(-50%,15px); opacity:0; color:#e7edff; font-size:12px; background:#202b4d; border:1px solid var(--line); border-radius:10px; padding:9px 13px; transition:.2s; pointer-events:none; }
+  .toast.show { opacity:1; transform:translate(-50%,0); }
+  @media (max-width:600px) {
+    body { padding:12px; align-items:stretch; }
+    .topbar { margin-bottom:10px; }
+    .shell { min-height:calc(100dvh - 74px); border-radius:22px; display:flex; flex-direction:column; }
+    .progress-wrap { padding:18px 18px 0; }
+    .content { flex:1; min-height:420px; padding:38px 22px 30px; }
+    .footer { padding:0 18px 20px; align-items:flex-end; }
+    .hint { max-width:115px; line-height:1.45; }
+    .btn { padding:13px 15px; font-size:13px; }
+    .actions { gap:7px; }
+  }
+  @media (prefers-reduced-motion:reduce) { *,*::before,*::after { transition:none !important; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">✦</span> КВИЗ · 8 КЛАСС</div>
+    <div class="tools">
+      <button class="icon-btn" id="fullscreen" aria-label="Полноэкранный режим" title="На весь экран">⛶</button>
+      <button class="icon-btn" id="restartTop" aria-label="Начать заново" title="Начать заново">↻</button>
+    </div>
+  </header>
+  <main class="shell" aria-live="polite">
+    <div class="progress-wrap" id="progressWrap">
+      <div class="progress-meta"><span id="sectionName">ГОТОВЫ НАЧАТЬ?</span><span id="progressText">0 / 17</span></div>
+      <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+    </div>
+    <section class="content hero" id="hero">
+      <div class="hero-icon">✧</div>
+      <div class="eyebrow">ПРОВЕРЬ СВОЮ ЭРУДИЦИЮ</div>
+      <h1>Викторина<br/><span>для 8 класса</span></h1>
+      <p class="lead">17 вопросов из мира игр, школьных предметов и общей эрудиции. Сначала вопрос — затем ответ. Готовы?</p>
+      <div class="chips"><span class="chip">🎮 Игры и пасхалки</span><span class="chip">📚 Школьная программа</span><span class="chip">🧠 Эрудиция и логика</span></div>
+    </section>
+    <section class="content hide" id="questionScreen">
+      <div class="tag" id="categoryTag">ИГРЫ И ПАСХАЛКИ</div>
+      <div class="number" id="questionNumber">01</div>
+      <div class="question" id="questionText"></div>
+    </section>
+    <section class="content hide" id="answerScreen">
+      <div class="answer-label">✓ ПРАВИЛЬНЫЙ ОТВЕТ</div>
+      <div class="number" id="answerNumber">01</div>
+      <div class="answer" id="answerText"></div>
+      <div class="answer-note" id="answerNote"></div>
+    </section>
+    <section class="content hide" id="endScreen">
+      <div class="done-mark">✦</div>
+      <div class="eyebrow">ВИКТОРИНА ЗАВЕРШЕНА</div>
+      <h1>Отличная<br/><span>работа!</span></h1>
+      <p class="lead">Вы прошли все 17 вопросов. Можно начать заново и проверить, насколько хорошо запомнились ответы.</p>
+      <div class="chips"><span class="chip">17 вопросов</span><span class="chip">3 тематических раздела</span></div>
+    </section>
+    <footer class="footer" id="footer">
+      <div class="hint" id="hint">Нажмите «Начать викторину»</div>
+      <div class="actions">
+        <button class="btn btn-secondary hide" id="backBtn">Назад</button>
+        <button class="btn btn-primary" id="mainBtn">Начать викторину <span aria-hidden="true">→</span></button>
+      </div>
+    </footer>
+  </main>
+</div>
+<div class="toast" id="toast">Полноэкранный режим недоступен</div>
+<script>
+const quiz = [
+  { category: 'Игры и пасхалки', type: 'games', label: 'Minecraft', q: 'Какой материал необходим для создания портала в Нижний мир (Ад) и сколько минимум блоков нужно для его рамки?', a: 'Обсидиан, минимум 10 блоков.' },
+  { category: 'Игры и пасхалки', type: 'games', label: 'Minecraft · Пасхалка', q: 'Какое имя нужно написать на бирке и повесить на любого моба, чтобы он перевернулся вверх ногами?', a: 'Dinnerbone или Grumm.' },
+  { category: 'Игры и пасхалки', type: 'games', label: 'Undertale', q: 'Как зовут низкорослого скелета в синей куртке, который постоянно травит каламбуры и является самым сложным боссом на пути Геноцида?', a: 'Санс.' },
+  { category: 'Игры и пасхалки', type: 'games', label: 'Undertale', q: 'Какой цвет души у главного героя, символизирующий «Решимость»?', a: 'Красный.' },
+  { category: 'Игры и пасхалки', type: 'games', label: 'Локации в играх', q: 'На какой океанической планете терпит крушение космический корабль «Аврора» и выживает главный герой в игре Subnautica?', a: 'Планета 4546B.' },
+  { category: 'Игры и пасхалки', type: 'games', label: 'Pac-Man', q: 'Сколько всего привидений преследуют Пакмена в лабиринте в классической версии игры?', a: 'Четверо — Блинки, Пинки, Инки и Клайд.' },
+  { category: 'Игры и пасхалки', type: 'games', label: 'Кино', q: 'Из какого вымышленного сверхпрочного металла сделан щит Капитана Америки в киновселенной Marvel?', a: 'Вибраниум.' },
+  { category: 'Школьная программа (8 класс)', type: 'school', label: 'Литература', q: 'Как звали глухонемого дворника из рассказа И. С. Тургенева «Муму», который спас маленькую собачку и был вынужден позже её утопить по приказу барыни?', a: 'Герасим.' },
+  { category: 'Школьная программа (8 класс)', type: 'school', label: 'История', q: 'В каком году распался СССР?', a: 'В 1991 году (официально — 26 декабря 1991 года).' },
+  { category: 'Школьная программа (8 класс)', type: 'school', label: 'История', q: 'В каком году началась и закончилась Вторая мировая война?', a: '1939–1945 гг.' },
+  { category: 'Школьная программа (8 класс)', type: 'school', label: 'Химия', q: 'Какой химический элемент в таблице Менделеева обозначается буквами Au?', a: 'Золото.' },
+  { category: 'Школьная программа (8 класс)', type: 'school', label: 'Физика', q: 'Как называется прибор для измерения атмосферного давления?', a: 'Барометр.' },
+  { category: 'Школьная программа (8 класс)', type: 'school', label: 'Биология', q: 'Какой орган человека отвечает за перекачивание крови по всему организму, а какой — за её очистку от токсинов?', a: 'Сердце и печень.' },
+  { category: 'Школьная программа (8 класс)', type: 'school', label: 'География', q: 'Какой материк является самым жарким на Земле, а какой — самым холодным?', a: 'Африка и Антарктида.' },
+  { category: 'Общая эрудиция и логика', type: 'mind', label: 'Космос', q: 'Какая планета Солнечной системы самая большая?', a: 'Юпитер.' },
+  { category: 'Общая эрудиция и логика', type: 'mind', label: 'Природа', q: 'Какое животное является самым быстрым сухопутным существом на планете?', a: 'Гепард.' },
+  { category: 'Общая эрудиция и логика', type: 'mind', label: 'Логика', q: 'В комнате горело 7 свечей. Проходил человек и затушил 2 из них. Сколько свечей останется к утру?', a: 'Останутся 2 свечи — те, которые затушили; остальные 5 сгорят.' }
+];
+let index = -1;
+let showingAnswer = false;
+const $ = id => document.getElementById(id);
+const screens = ['hero','questionScreen','answerScreen','endScreen'];
+function showScreen(name) { screens.forEach(id => $(id).classList.toggle('hide', id !== name)); }
+function groupTitle(item) { return item.category.toUpperCase(); }
+function updateProgress() {
+  const done = Math.max(0, index + (showingAnswer ? 1 : 0));
+  $('progressText').textContent = `${Math.max(0,index+1)} / ${quiz.length}`;
+  $('progressBar').style.width = `${done / quiz.length * 100}%`;
+  $('sectionName').textContent = index < 0 ? 'ГОТОВЫ НАЧАТЬ?' : groupTitle(quiz[index]);
+}
+function renderQuestion() {
+  const item = quiz[index];
+  showingAnswer = false;
+  $('categoryTag').className = `tag category-${item.type}`;
+  $('categoryTag').textContent = item.label;
+  $('questionNumber').textContent = String(index+1).padStart(2,'0');
+  $('questionText').textContent = item.q;
+  $('hint').textContent = 'Подумайте, прежде чем открыть ответ';
+  $('backBtn').classList.toggle('hide', index === 0);
+  $('mainBtn').innerHTML = 'Показать ответ <span aria-hidden="true">→</span>';
+  showScreen('questionScreen'); updateProgress();
+}
+function renderAnswer() {
+  const item = quiz[index];
+  showingAnswer = true;
+  $('answerNumber').textContent = String(index+1).padStart(2,'0');
+  $('answerText').textContent = item.a;
+  $('answerNote').textContent = item.label;
+  $('hint').textContent = `Вопрос ${index+1} из ${quiz.length}`;
+  $('backBtn').classList.remove('hide');
+  $('mainBtn').innerHTML = index === quiz.length-1 ? 'Завершить <span aria-hidden="true">✓</span>' : 'Следующий вопрос <span aria-hidden="true">→</span>';
+  showScreen('answerScreen'); updateProgress();
+}
+function startOver() { index = -1; showingAnswer = false; $('progressBar').style.width='0'; $('progressText').textContent=`0 / ${quiz.length}`; $('sectionName').textContent='ГОТОВЫ НАЧАТЬ?'; $('hint').textContent='Нажмите «Начать викторину»'; $('mainBtn').innerHTML='Начать викторину <span aria-hidden="true">→</span>'; $('backBtn').classList.add('hide'); showScreen('hero'); }
+function next() {
+  if (index === -1) { index = 0; renderQuestion(); return; }
+  if (!showingAnswer) { renderAnswer(); return; }
+  if (index === quiz.length-1) { $('progressBar').style.width='100%'; $('progressText').textContent=`${quiz.length} / ${quiz.length}`; $('sectionName').textContent='ГОТОВО'; $('hint').textContent=''; $('backBtn').classList.add('hide'); $('mainBtn').textContent='Пройти ещё раз ↻'; showScreen('endScreen'); return; }
+  index++; renderQuestion();
+}
+function back() {
+  if (index < 0) return;
+  if (showingAnswer) { renderQuestion(); return; }
+  if (index > 0) { index--; renderAnswer(); }
+  else startOver();
+}
+$('mainBtn').addEventListener('click', () => { if (index >= 0 && showingAnswer && index === quiz.length-1 && !$('endScreen').classList.contains('hide')) startOver(); else next(); });
+$('backBtn').addEventListener('click', back);
+$('restartTop').addEventListener('click', startOver);
+$('fullscreen').addEventListener('click', async () => {
+  try { if (!document.fullscreenElement) await document.documentElement.requestFullscreen(); else await document.exitFullscreen(); }
+  catch { const t=$('toast'); t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),1800); }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); next(); }
+  if (e.key === 'ArrowLeft' || e.key === 'Backspace') { e.preventDefault(); back(); }
+  if (e.key.toLowerCase() === 'r') startOver();
+});
+startOver();
+</script>
+</body>
+</html>
