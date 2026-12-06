@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Топ-5 самых опасных торнадо — Алекс Хечоян</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Russo+One&family=JetBrains+Mono:wght@400;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+/* ===== FIXED 16:9 STAGE (base) ===== */
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:var(--stage-bg,#000)}
+.deck-viewport{position:fixed;inset:0;overflow:hidden;background:var(--stage-bg,#000)}
+.deck-stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;transform-origin:0 0;background:var(--slide-bg,#fff)}
+.slide{position:absolute;inset:0;width:1920px;height:1080px;overflow:hidden;display:block;visibility:hidden;opacity:0;pointer-events:none;background:var(--slide-bg,#fff)}
+.slide.active,.slide.visible{visibility:visible;opacity:1;pointer-events:auto;z-index:1}
+img,video,canvas,svg{max-width:100%;max-height:100%}
+.deck-controls{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:1000}
+@media print{
+  html,body{width:1920px;height:auto;overflow:visible;background:#fff}
+  .deck-viewport{position:static;overflow:visible;background:#fff}
+  .deck-stage{position:static;width:auto;height:auto;transform:none!important;background:none}
+  .slide{position:relative;display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;width:1920px;height:1080px;break-after:page;page-break-after:always}
+  .slide:last-child{break-after:auto;page-break-after:auto}
+  .deck-controls{display:none!important}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.2s!important}}
+
+/* ===== DESIGN SYSTEM: STORMDEX ===== */
+:root{
+  --stage-bg:#070a14; --slide-bg:#0d1020;
+  --shell:#151a2e; --shell2:#101530; --edge:#273253;
+  --ball:#ee1515; --volt:#ffcb05; --screen:#b7e36b; --screen-dim:#8fb857;
+  --ink:#eaf0ff; --muted:#8192c0;
+}
+.slide{font-family:'JetBrains Mono',monospace;color:var(--ink);
+  background:linear-gradient(160deg,#141a33 0%,#0d1020 48%,#080b16 100%)}
+.grid{position:absolute;inset:0;opacity:.2;
+  background-image:linear-gradient(rgba(255,203,5,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(255,203,5,.16) 1px,transparent 1px);
+  background-size:72px 72px;
+  -webkit-mask-image:radial-gradient(90% 70% at 30% 40%,#000,transparent 75%);
+  mask-image:radial-gradient(90% 70% at 30% 40%,#000,transparent 75%)}
+
+/* device frame */
+.frame{position:absolute;border-radius:26px;background:linear-gradient(180deg,var(--shell),var(--shell2));
+  border:2px solid var(--edge);box-shadow:0 40px 90px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.07)}
+.frame.full{left:72px;top:64px;right:72px;bottom:64px;padding:22px 26px 24px;display:flex;flex-direction:column}
+.lights{display:flex;align-items:center;gap:13px;margin-bottom:16px;flex:0 0 auto}
+.led{width:18px;height:18px;border-radius:50%}
+.led.big{width:40px;height:40px;background:#5ad1ff;box-shadow:0 0 22px rgba(90,209,255,.8),inset 0 -6px 10px rgba(0,0,0,.3);margin-right:6px}
+.led.r{background:var(--ball)}.led.y{background:var(--volt)}.led.g{background:#44d07b}
+.tag{margin-left:auto;font-size:16px;letter-spacing:.26em;color:var(--muted)}
+.scr{flex:1 1 auto;position:relative;overflow:hidden;border-radius:14px;padding:34px 40px;
+  background:linear-gradient(180deg,#1b3312,#101f0b);border:3px solid #0a1407;box-shadow:inset 0 0 70px rgba(0,0,0,.6)}
+.scr::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.3;
+  background:repeating-linear-gradient(to bottom,rgba(0,0,0,.35) 0 2px,transparent 2px 5px)}
+.px{font-family:'Press Start 2P',monospace;color:var(--volt);letter-spacing:.04em}
+
+/* entry head */
+.ehead{display:flex;align-items:flex-end;gap:26px;border-bottom:2px solid rgba(183,227,107,.25);padding-bottom:16px}
+.eno{font-family:'Press Start 2P',monospace;font-size:21px;color:var(--volt)}
+.ename{font-family:'Russo One',sans-serif;font-size:50px;color:var(--screen);line-height:1;text-shadow:0 0 24px rgba(183,227,107,.3)}
+.edate{margin-left:auto;font-size:19px;color:#9fc47a;letter-spacing:.12em}
+.rank{font-family:'Press Start 2P',monospace;font-size:17px;color:#1a1300;background:var(--volt);padding:10px 13px;border-radius:5px}
+
+/* body split */
+.split{display:flex;gap:34px;margin-top:24px;height:calc(100% - 96px)}
+.colL{flex:1 1 56%;display:flex;flex-direction:column;min-width:0}
+.colR{flex:0 0 40%;display:flex;flex-direction:column;min-width:0}
+
+.lede{font-size:23px;line-height:1.5;color:#dff0c4;margin:0 0 20px}
+.bul{list-style:none;margin:0;padding:0}
+.bul li{font-size:20px;line-height:1.45;color:#cde8a4;padding-left:28px;position:relative;margin-bottom:12px}
+.bul li::before{content:"▸";position:absolute;left:0;color:var(--volt)}
+.statbar{display:flex;gap:13px;margin-top:auto}
+.stat{flex:1;background:rgba(0,0,0,.3);border:1px solid rgba(183,227,107,.28);border-radius:8px;padding:12px 14px;min-width:0}
+.stat b{display:block;font-family:'Russo One',sans-serif;color:var(--volt);font-size:27px;line-height:1.1}
+.stat span{font-size:13px;color:#9fc47a;letter-spacing:.1em;display:block;margin-top:3px}
+
+/* meme card */
+.meme{flex:1;display:flex;flex-direction:column;background:rgba(0,0,0,.3);
+  border:2px solid rgba(183,227,107,.3);border-radius:10px;overflow:hidden}
+.meme .cap{font-family:'Press Start 2P',monospace;font-size:12px;line-height:1.7;color:var(--volt);
+  padding:12px 14px;background:rgba(0,0,0,.42);border-bottom:1px solid rgba(183,227,107,.22)}
+.meme .cap.bot{border-bottom:0;border-top:1px solid rgba(183,227,107,.22);color:var(--screen);margin-top:auto}
+.meme .pic{flex:1;display:flex;align-items:center;justify-content:center;padding:10px;min-height:0;background:#0a1407}
+.meme .pic img{max-width:100%;max-height:100%;object-fit:contain}
+.meme .pic{position:relative}
+.ibox{position:relative;display:flex;max-width:100%;max-height:100%}
+.ibox img{display:block;max-width:100%;max-height:100%;object-fit:contain}
+.mtext{position:absolute;left:14px;right:14px;text-align:center;font-family:'Anton',Impact,sans-serif;
+  text-transform:uppercase;color:#fff;line-height:1.04;letter-spacing:.01em;pointer-events:none;
+  text-shadow:-3px -3px 0 #000,3px -3px 0 #000,-3px 3px 0 #000,3px 3px 0 #000,0 0 10px rgba(0,0,0,.6);font-size:38px}
+.mtext.top{top:14px}
+.mtext.bottom{bottom:14px}
+
+/* title slide */
+.t-device{position:absolute;left:130px;top:112px;width:1120px;border-radius:26px;
+  background:linear-gradient(180deg,var(--shell),var(--shell2));border:2px solid var(--edge);
+  box-shadow:0 40px 90px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.07);padding:26px 34px 30px}
+.t-scr{border-radius:14px;padding:32px 40px 36px;position:relative;overflow:hidden;
+  background:linear-gradient(180deg,#1b3312,#101f0b);border:3px solid #0a1407;box-shadow:inset 0 0 70px rgba(0,0,0,.6)}
+.t-scr::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.35;
+  background:repeating-linear-gradient(to bottom,rgba(0,0,0,.35) 0 2px,transparent 2px 5px)}
+h1{font-family:'Russo One',sans-serif;color:var(--screen);margin:22px 0 0;font-size:102px;line-height:.94;
+  text-shadow:0 0 28px rgba(183,227,107,.35);text-transform:uppercase}
+h1 em{font-style:normal;color:var(--volt)}
+.caret{display:inline-block;width:24px;height:15px;background:var(--screen);margin-left:10px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.ball{position:absolute;right:196px;top:132px;width:168px;height:168px;border-radius:50%;
+  background:linear-gradient(to bottom,var(--ball) 0 48%,#f5f5f5 52% 100%);
+  box-shadow:0 26px 60px rgba(238,21,21,.35),inset 0 -10px 24px rgba(0,0,0,.25);animation:bob 4.5s ease-in-out infinite}
+.ball::before{content:"";position:absolute;left:0;right:0;top:46%;height:9px;background:#0d1020}
+.ball::after{content:"";position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;
+  background:#f5f5f5;border:8px solid #0d1020}
+@keyframes bob{50%{transform:translateY(-22px)}}
+.credit{position:absolute;left:130px;bottom:86px;display:flex;align-items:center;gap:22px}
+.credit .av{width:62px;height:62px;border-radius:50%;background:var(--volt);display:grid;place-items:center;
+  font-family:'Russo One',sans-serif;color:#1a1300;font-size:27px}
+.credit b{font-family:'Russo One',sans-serif;font-size:31px;display:block}
+.credit small{font-size:16px;color:var(--muted);letter-spacing:.22em}
+.badge{font-family:'Press Start 2P',monospace;font-size:15px;color:#0d1020;background:var(--volt);
+  padding:18px 22px;border-radius:6px;box-shadow:0 14px 34px rgba(255,203,5,.3)}
+.badge.corner{position:absolute;right:160px;bottom:96px;transform:rotate(-3deg)}
+
+/* section / photo / final */
+.big-c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 160px}
+.big-c h2{font-family:'Russo One',sans-serif;font-size:86px;color:var(--screen);margin:0 0 22px;line-height:1.05}
+.big-c p{font-size:26px;color:#cde8a4;max-width:1100px;line-height:1.55;margin:0}
+
+.photo-wrap{display:flex;gap:34px;margin-top:24px;height:calc(100% - 96px)}
+.photo-wrap .ph{flex:1 1 58%;border:2px solid rgba(183,227,107,.3);border-radius:10px;overflow:hidden;background:#0a1407;
+  display:flex;align-items:center;justify-content:center}
+.photo-wrap .ph img{width:100%;height:100%;object-fit:cover}
+.photo-wrap .note{flex:1 1 42%;display:flex;flex-direction:column;justify-content:center}
+.photo-wrap .note h3{font-family:'Russo One',sans-serif;font-size:46px;color:var(--volt);margin:0 0 18px;line-height:1.1}
+
+/* scale table */
+.scale{display:flex;flex-direction:column;gap:9px;margin-top:4px}
+.row{display:flex;align-items:center;gap:16px}
+.row .k{font-family:'Press Start 2P',monospace;font-size:14px;color:#1a1300;background:var(--screen-dim);
+  width:66px;text-align:center;padding:9px 0;border-radius:4px}
+.row .k.max{background:var(--ball);color:#fff}
+.row .bar{height:16px;border-radius:3px;background:linear-gradient(to right,var(--screen),var(--volt))}
+.row .v{font-size:17px;color:#cde8a4;white-space:nowrap}
+
+/* game */
+.gamewrap{display:flex;flex-direction:column;align-items:center;justify-content:center;height:calc(100% - 96px);margin-top:24px;gap:18px}
+#gcanvas{width:1120px;height:630px;border:3px solid #0a1407;border-radius:8px;background:#9bbc0f;
+  image-rendering:pixelated;box-shadow:inset 0 0 40px rgba(0,0,0,.4)}
+.ghud{display:flex;align-items:center;gap:26px;font-family:'Press Start 2P',monospace;font-size:15px;color:var(--volt)}
+.gbtn{font-family:'Press Start 2P',monospace;font-size:15px;color:#0d1020;background:var(--volt);border:0;
+  padding:17px 24px;border-radius:6px;cursor:pointer;box-shadow:0 10px 26px rgba(255,203,5,.3)}
+.gbtn:hover{filter:brightness(1.08)}
+.ghint{font-size:16px;color:#9fc47a;letter-spacing:.08em}
+
+/* chrome */
+.deck-controls{display:flex;align-items:center;gap:14px;background:rgba(13,16,32,.86);border:1px solid var(--edge);
+  border-radius:999px;padding:9px 16px;backdrop-filter:blur(6px)}
+.deck-controls button{background:none;border:0;color:var(--ink);font-family:'JetBrains Mono',monospace;font-size:19px;cursor:pointer;padding:4px 10px;border-radius:6px}
+.deck-controls button:hover{background:rgba(255,255,255,.08)}
+.deck-controls .pos{font-family:'Press Start 2P',monospace;font-size:12px;color:var(--volt);min-width:70px;text-align:center}
+.pagenum{position:absolute;right:104px;bottom:92px;font-family:'Press Start 2P',monospace;font-size:13px;color:var(--muted)}
+
+.slide.active .anim{opacity:0;transform:translateY(22px);animation:up .8s cubic-bezier(.2,.8,.2,1) forwards}
+.slide.active .a1{animation-delay:.06s}.slide.active .a2{animation-delay:.2s}
+.slide.active .a3{animation-delay:.34s}.slide.active .a4{animation-delay:.48s}
+@keyframes up{to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="deck-viewport">
+<div class="deck-stage" id="stage">
+
+  <!-- 1. TITLE -->
+  <section class="slide active">
+    <div class="grid"></div>
+    <div class="ball"></div>
+    <div class="t-device anim a1">
+      <div class="lights"><span class="led big"></span><span class="led r"></span><span class="led y"></span><span class="led g"></span><span class="tag">STORMDEX v5.0</span></div>
+      <div class="t-scr">
+        <div class="px anim a2" style="font-size:19px">NO. 001 — 005 / DISASTER ENTRY</div>
+        <h1 class="anim a2">ТОП-5<br><em>ОПАСНЫХ</em><br>ТОРНАДО<span class="caret"></span></h1>
+        <p class="lede anim a3" style="margin-top:22px;font-size:24px">Пять самых смертоносных смерчей в истории. Характеристики, урон и мемы, которые это не переживут.</p>
+        <div class="statbar anim a4" style="margin-top:26px">
+          <div class="stat"><b>EF5</b><span>MAX RANK</span></div>
+          <div class="stat"><b>486</b><span>KM/H WIND</span></div>
+          <div class="stat"><b>1925</b><span>OLDEST CASE</span></div>
+          <div class="stat"><b>5</b><span>ENTRIES</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="credit anim a4"><div class="av">АХ</div><div><b>Алекс Хечоян</b><small>АВТОР ПРЕЗЕНТАЦИИ</small></div></div>
+    <div class="badge corner anim a4">GOTTA DODGE 'EM ALL</div>
+  </section>
+
+  <!-- 2. EF SCALE -->
+  <section class="slide">
+    <div class="grid"></div>
+    <div class="frame full">
+      <div class="lights"><span class="led big"></span><span class="led r"></span><span class="led y"></span><span class="led g"></span><span class="tag">STORMDEX / SCALE</span></div>
+      <div class="scr">
+        <div class="ehead anim a1">
+          <span class="eno">SCALE</span>
+          <span class="ename">Шкала Фудзиты</span>
+          <span class="edate">как измеряют силу смерча</span>
+        </div>
+        <div class="split">
+          <div class="colL">
+            <p class="lede anim a2">Торнадо оценивают не по размеру, а по разрушениям. Усовершенствованная шкала Фудзиты (EF) идёт от EF0 до EF5 — это как уровни покемона, только апгрейд получает ветер.</p>
+            <div class="scale anim a3">
+              <div class="row"><span class="k">EF0</span><span class="bar" style="width:100px"></span><span class="v">105–137 км/ч — ломает ветки</span></div>
+              <div class="row"><span class="k">EF1</span><span class="bar" style="width:160px"></span><span class="v">138–177 км/ч — срывает крыши</span></div>
+              <div class="row"><span class="k">EF2</span><span class="bar" style="width:230px"></span><span class="v">178–217 км/ч — валит деревья</span></div>
+              <div class="row"><span class="k">EF3</span><span class="bar" style="width:300px"></span><span class="v">218–266 км/ч — рушит стены</span></div>
+              <div class="row"><span class="k">EF4</span><span class="bar" style="width:370px"></span><span class="v">267–322 км/ч — сносит дома</span></div>
+              <div class="row"><span class="k max">EF5</span><span class="bar" style="width:440px"></span><span class="v">322+ км/ч — не остаётся фундамента</span></div>
+            </div>
+            <div class="statbar anim a4">
+              <div class="stat"><b>~1200</b><span>ТОРНАДО В ГОД В США</span></div>
+              <div class="stat"><b>&lt;1%</b><span>ДОХОДЯТ ДО EF5</span></div>
+              <div class="stat"><b>10 мин</b><span>СРЕДНЯЯ ЖИЗНЬ СМЕРЧА</span></div>
+            </div>
+          </div>
+          <div class="colR anim a3">
+            <div class="meme">
+              <div class="cap">WHO'S THAT POKEMON?</div>
+              <div class="pic"><img src="https://i.imgflip.com/hirzn.jpg" alt="Who's that Pokemon meme"></div>
+              <div class="cap bot">IT'S AN EF5 TORNADO!</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="pagenum">02 / 10</div>
+  </section>
+
+  <!-- 3. #5 JOPLIN -->
+  <section class="slide">
+    <div class="grid"></div>
+    <div class="frame full">
+      <div class="lights"><span class="led big"></span><span class="led r"></span><span class="led y"></span><span class="led g"></span><span class="tag">ENTRY NO. 005</span></div>
+      <div class="scr">
+        <div class="ehead anim a1">
+          <span class="eno">NO.005</span>
+          <span class="ename">Джоплин, Миссури</span>
+          <span class="rank">EF5</span>
+          <span class="edate">22 мая 2011</span>
+        </div>
+        <div class="split">
+          <div class="colL">
+            <p class="lede anim a2">Самый дорогой торнадо в истории США. Он прошёл прямо через город с населением 50 тысяч человек, снёс больницу и школу и уничтожил почти треть застройки.</p>
+            <ul class="bul anim a3">
+              <li>Предупреждение дали за 20 минут, но сирены многие приняли за учебные.</li>
+              <li>Больница Святого Иоанна сдвинулась с фундамента на 10 см.</li>
+              <li>Обломки находили за 130 км от города.</li>
+            </ul>
+            <div class="statbar anim a4">
+              <div class="stat"><b>158</b><span>ПОГИБШИХ</span></div>
+              <div class="stat"><b>$2,8 млрд</b><span>УЩЕРБ</span></div>
+              <div class="stat"><b>1,6 км</b><span>ШИРИНА</span></div>
+              <div class="stat"><b>~320 км/ч</b><span>ВЕТЕР</span></div>
+            </div>
+          </div>
+          <div class="colR anim a3">
+            <div class="meme">
+              <div class="cap">MY ROOF, 2011 — COLORIZED</div>
+              <div class="pic"><img src="https://i.imgflip.com/5kolzi.jpg" alt="Team Rocket blasting off meme"></div>
+              <div class="cap bot">AND SO IS MY NEIGHBOUR'S CAR</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="pagenum">03 / 10</div>
+  </section>
+
+  <!-- 4. #4 EL RENO -->
+  <section class="slide">
+    <div class="grid"></div>
+    <div class="frame full">
+      <div class="lights"><span class="led big"></span><span class="led r"></span><span class="led y"></span><span class="led g"></span><span class="tag">ENTRY NO. 004</span></div>
+      <div class="scr">
+        <div class="ehead anim a1">
+          <span class="eno">NO.004</span>
+          <span class="ename">Эль-Рино, Оклахома</span>
+          <span class="rank">EF3</span>
+          <span class="edate">31 мая 2013</span>
+        </div>
+        <div class="split">
+          <div class="colL">
+            <p class="lede anim a2">Самый широкий торнадо за всю историю наблюдений — 4,2 км. Он был настолько огромным, что люди не понимали, что уже находятся внутри воронки.</p>
+            <ul class="bul anim a3">
+              <li>Внутри вращались отдельные вихри со скоростью до 476 км/ч.</li>
+              <li>Воронка резко меняла направление и ускорялась до 90 км/ч.</li>
+              <li>Погибли трое опытных охотников за торнадо, включая Тима Самараса.</li>
+            </ul>
+            <div class="statbar anim a4">
+              <div class="stat"><b>4,2 км</b><span>ШИРИНА — РЕКОРД</span></div>
+              <div class="stat"><b>8</b><span>ПОГИБШИХ</span></div>
+              <div class="stat"><b>476 км/ч</b><span>ВИХРИ ВНУТРИ</span></div>
+              <div class="stat"><b>40 мин</b><span>ВРЕМЯ ЖИЗНИ</span></div>
+            </div>
+          </div>
+          <div class="colR anim a3">
+            <div class="meme">
+              <div class="cap">MY STORM SHELTER USED PROTECT</div>
+              <div class="pic"><img src="https://i.imgflip.com/5tnh6a.jpg" alt="Not very effective meme"></div>
+              <div class="cap bot">IT'S NOT VERY EFFECTIVE...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="pagenum">04 / 10</div>
+  </section>
+
+  <!-- 5. #3 BRIDGE CREEK / MOORE -->
+  <section class="slide">
+    <div class="grid"></div>
+    <div class="frame full">
+      <div class="lights"><span class="led big"></span><span class="led r"></span><span class="led y"></span><span class="led g"></span><span class="tag">ENTRY NO. 003</span></div>
+      <div class="scr">
+        <div class="ehead anim a1">
+          <span class="eno">NO.003</span>
+          <span class="ename">Бридж-Крик — Мур</span>
+          <span class="rank">F5</span>
+          <span class="edate">3 мая 1999</span>
+        </div>
+        <div class="split">
+          <div class="colL">
+            <p class="lede anim a2">Здесь радар зафиксировал самый быстрый ветер, когда-либо измеренный на Земле — 486 км/ч. Это быстрее, чем разгоняется гоночный болид.</p>
+            <ul class="bul anim a3">
+              <li>Измерение сделал мобильный доплеровский радар Университета Оклахомы.</li>
+              <li>Дома в Бридж-Крик стёрло до бетонных плит, машины улетали на сотни метров.</li>
+              <li>В тот день в Оклахоме и Канзасе прошло больше 70 торнадо за сутки.</li>
+            </ul>
+            <div class="statbar anim a4">
+              <div class="stat"><b>486 км/ч</b><span>РЕКОРД СКОРОСТИ</span></div>
+              <div class="stat"><b>36</b><span>ПОГИБШИХ</span></div>
+              <div class="stat"><b>61 км</b><span>ПУТЬ</span></div>
+              <div class="stat"><b>$1 млрд</b><span>УЩЕРБ</span></div>
+            </div>
+          </div>
+          <div class="colR anim a3">
+            <div class="meme">
+              <div class="pic">
+                <span class="ibox">
+                  <img src="pikachu.jpg" alt="Surprised Pikachu meme">
+                  <span class="mtext top">it's just a little windy</span>
+                  <span class="mtext bottom">301 mph</span>
+                </span>
+              </div>
+              <div class="cap bot">BRIDGE CREEK, 1999 — WORLD WIND RECORD</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="pagenum">05 / 10</div>
+  </section>
+
+  <!-- 6. #2 TRI-STATE -->
+  <section class="slide">
+    <div class="grid"></div>
+    <div class="frame full">
+      <div class="lights"><span class="led big"></span><span class="led r"></span><span class="led y"></span><span class="led g"></span><span class="tag">ENTRY NO. 002</span></div>
+      <div class="scr">
+        <div class="ehead anim a1">
+          <span class="eno">NO.002</span>
+          <span class="ename">Трёхштатный смерч</span>
+          <span class="rank">F5</span>
+          <span class="edate">18 марта 1925</span>
+        </div>
+        <div class="split">
+          <div class="colL">
+            <p class="lede anim a2">Самый смертоносный торнадо в истории США. Он шёл три с половиной часа через Миссури, Иллинойс и Индиану и не поднимался в небо ни разу.</p>
+            <ul class="bul anim a3">
+              <li>Путь около 350 км — рекорд, который никто не побил.</li>
+              <li>Двигался со скоростью 117 км/ч: убежать было невозможно.</li>
+              <li>Воронку не было видно — её скрывали пыль и дождь, предупреждений тогда не существовало.</li>
+            </ul>
+            <div class="statbar anim a4">
+              <div class="stat"><b>695</b><span>ПОГИБШИХ</span></div>
+              <div class="stat"><b>350 км</b><span>ДЛИНА ПУТИ</span></div>
+              <div class="stat"><b>3,5 ч</b><span>НА ЗЕМЛЕ</span></div>
+              <div class="stat"><b>2027</b><span>РАНЕНЫХ</span></div>
+            </div>
+          </div>
+          <div class="colR anim a3">
+            <div class="meme">
+              <div class="pic">
+                <span class="ibox">
+                  <img src="https://i.imgflip.com/1rsqmm.jpg" alt="Confused Psyduck meme">
+                  <span class="mtext top">wait, which state am i in?</span>
+                  <span class="mtext bottom">yes</span>
+                </span>
+              </div>
+              <div class="cap bot">TRI-STATE, 1925 — 3.5 HOURS ON THE GROUND</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="pagenum">06 / 10</div>
+  </section>
+
+  <!-- 7. #1 DAULATPUR -->
+  <section class="slide">
+    <div class="grid"></div>
+    <div class="frame full">
+      <div class="lights"><span class="led big"></span><span class="led r"></span><span class="led y"></span><span class="led g"></span><span class="tag">ENTRY NO. 001 / MAX THREAT</span></div>
+      <div class="scr">
+        <div class="ehead anim a1">
+          <span class="eno">NO.001</span>
+          <span class="ename">Даулатпур — Сатурия</span>
+          <span class="rank">F5</span>
+          <span class="edate">26 апреля 1989 · Бангладеш</span>
+        </div>
+        <div class="split">
+          <div class="colL">
+            <p class="lede anim a2">Самый смертоносный торнадо за всю историю человечества. Около 1300 погибших — больше, чем у любого другого смерча на планете.</p>
+            <ul class="bul anim a3">
+              <li>Воронка шла около 80 км и местами была шире полутора километров.</li>
+              <li>Два города были стёрты полностью: не осталось ни одного целого дома.</li>
+              <li>80 000 человек остались без крыши над головой, 12 000 получили ранения.</li>
+              <li>В Бангладеш тогда не было ни радаров, ни системы оповещения.</li>
+            </ul>
+            <div class="statbar anim a4">
+              <div class="stat"><b>~1300</b><span>ПОГИБШИХ</span></div>
+              <div class="stat"><b>80 000</b><span>БЕЗ ДОМА</span></div>
+              <div class="stat"><b>80 км</b><span>ПУТЬ</span></div>
+              <div class="stat"><b>&gt;320 км/ч</b><span>ВЕТЕР</span></div>
+            </div>
+          </div>
+          <div class="colR anim a3">
+            <div class="meme">
+              <div class="cap">WILD EF5 TORNADO APPEARED!</div>
+              <div class="pic"><img src="https://i.imgflip.com/o6rcm.jpg" alt="Surprised Pikachu HQ meme"></div>
+              <div class="cap bot">RUN? — THERE IS NO ESCAPE</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="pagenum">07 / 10</div>
+  </section>
+
+  <!-- 8. PHOTO -->
+  <section class="slide">
+    <div class="grid"></div>
+    <div class="frame full">
+      <div class="lights"><span class="led big"></span><span class="led r"></span><span class="led y"></span><span class="led g"></span><span class="tag">FIELD PHOTO / ARCHIVE</span></div>
+      <div class="scr">
+        <div class="ehead anim a1">
+          <span class="eno">PHOTO</span>
+          <span class="ename">Главный по торнадо</span>
+          <span class="edate">полевой агент STORMDEX</span>
+        </div>
+        <div class="photo-wrap">
+          <div class="ph anim a2"><img src="photo-fan.png" alt="Человек с вентилятором вместо головы на фоне торнадо"></div>
+          <div class="note anim a3">
+            <h3>Единственный, кто не боится EF5</h3>
+            <p class="lede">Пока все прячутся в подвалах, этот специалист спокойно листает ленту. Ветер 486 км/ч он называет «лёгким сквознячком».</p>
+            <div class="meme" style="flex:0 0 auto;margin-top:18px">
+              <div class="cap" style="border-bottom:0">WIND SPEED: 301 MPH &nbsp;·&nbsp; HIM: "COOL BREEZE"</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="pagenum">08 / 10</div>
+  </section>
+
+  <!-- 9. MINI GAME -->
+  <section class="slide" id="gameSlide">
+    <div class="grid"></div>
+    <div class="frame full">
+      <div class="lights"><span class="led big"></span><span class="led r"></span><span class="led y"></span><span class="led g"></span><span class="tag">MINI-GAME / DODGE MODE</span></div>
+      <div class="scr">
+        <div class="ehead anim a1">
+          <span class="eno">GAME</span>
+          <span class="ename">Gotta Dodge 'Em All</span>
+          <span class="edate">увернись от трёх торнадо</span>
+        </div>
+        <div class="gamewrap">
+          <canvas id="gcanvas" width="560" height="315"></canvas>
+          <div class="ghud">
+            <span id="gscore">DODGED 0/3</span>
+            <button class="gbtn" id="gstart">GOTTA DODGE 'EM ALL</button>
+            <span class="ghint">ПРОБЕЛ / ↑ / клик — прыжок</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="pagenum">09 / 10</div>
+  </section>
+
+  <!-- 10. FINAL -->
+  <section class="slide">
+    <div class="grid"></div>
+    <div class="ball" style="right:150px;top:110px;width:130px;height:130px"></div>
+    <div class="big-c">
+      <div class="px anim a1" style="font-size:17px;margin-bottom:26px">THANKS FOR WATCHING</div>
+      <h2 class="anim a2">Спасибо за внимание</h2>
+      <p class="anim a3">Если слышишь сирену — это не мем. Иди в подвал, во внутреннюю комнату без окон, и закрой голову руками.<br><br>
+      Источники: Wikipedia (Tornado records, List of deadliest tornadoes), NOAA / National Weather Service.</p>
+      <div class="credit anim a4" style="position:static;margin-top:46px;justify-content:center">
+        <div class="av">АХ</div><div style="text-align:left"><b>Алекс Хечоян</b><small>АВТОР ПРЕЗЕНТАЦИИ</small></div>
+      </div>
+    </div>
+    <div class="pagenum">10 / 10</div>
+  </section>
+
+</div></div>
+
+<div class="deck-controls">
+  <button id="prev" aria-label="Назад">◀</button>
+  <span class="pos" id="pos">01/10</span>
+  <button id="next" aria-label="Вперёд">▶</button>
+</div>
+
+<script>
+/* ---------- stage scaling ---------- */
+const stage=document.getElementById('stage');
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);
+  stage.style.transform=`translate(${(innerWidth-1920*s)/2}px,${(innerHeight-1080*s)/2}px) scale(${s})`}
+addEventListener('resize',fit);fit();
+
+/* ---------- navigation ---------- */
+const slides=[...document.querySelectorAll('.slide')];
+let cur=0;
+let onSlideChange=null;
+const pos=document.getElementById('pos');
+function show(i){
+  cur=Math.max(0,Math.min(slides.length-1,i));
+  slides.forEach((s,k)=>s.classList.toggle('active',k===cur));
+  pos.textContent=String(cur+1).padStart(2,'0')+'/'+String(slides.length).padStart(2,'0');
+  if(onSlideChange) onSlideChange(cur);
+}
+document.getElementById('next').onclick=()=>show(cur+1);
+document.getElementById('prev').onclick=()=>show(cur-1);
+addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key==='PageDown') show(cur+1);
+  else if(e.key==='ArrowLeft'||e.key==='PageUp') show(cur-1);
+  else if(e.key==='Home') show(0);
+  else if(e.key==='End') show(slides.length-1);
+});
+const _h=location.hash.match(/\d+/);
+show(_h?parseInt(_h[0],10)-1:0);
+
+/* ---------- mini-game: dodge 3 tornadoes ---------- */
+const cv=document.getElementById('gcanvas'), cx=cv.getContext('2d');
+cx.imageSmoothingEnabled=false;
+const W=cv.width, H=cv.height, GROUND=H-46;
+const PAL={sky:'#9bbc0f',mid:'#8bac0f',dark:'#306230',ink:'#0f380f'};
+
+const pika=new Image();
+pika.crossOrigin='anonymous';
+pika.src='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/25.png';
+let pikaOK=false; pika.onload=()=>pikaOK=true;
+
+let raf=null, running=false, state='idle', lastTs=0;
+let py=0, vy=0, dodged=0, speed=0, tors=[], shake=0, tick=0;
+const scoreEl=document.getElementById('gscore');
+
+function reset(){py=0;vy=0;dodged=0;speed=2.3;tors=[];shake=0;tick=0;state='run';
+  scoreEl.textContent='DODGED 0/3';spawn(170);}
+function spawn(gap){tors.push({x:W+(gap||0),passed:false});}
+function jump(){if(state==='run'&&py===0){vy=-9.0;}}
+
+function drawTornado(x,yBase,t){
+  // pixel funnel: stacked bars, widest on top
+  const rows=13;
+  for(let i=0;i<rows;i++){
+    const f=i/(rows-1);
+    const w=Math.round(42-30*f)+ (Math.sin(t*0.25+i)>0?2:0);
+    const h=4.2;
+    const yy=yBase-rows*h+i*h;
+    cx.fillStyle=i%2?PAL.dark:PAL.ink;
+    cx.fillRect(Math.round(x-w/2)+Math.round(Math.sin(t*0.3+i*0.8)*1.5),yy,w,h);
+  }
+  cx.fillStyle=PAL.ink;
+  cx.fillRect(Math.round(x-5),yBase-5,10,5);
+}
+function drawPika(x,y){
+  if(pikaOK){cx.drawImage(pika,Math.round(x),Math.round(y),54,54);}
+  else{cx.fillStyle='#ffcb05';cx.fillRect(Math.round(x)+11,Math.round(y)+14,32,32);
+       cx.fillStyle=PAL.ink;cx.fillRect(Math.round(x)+18,Math.round(y)+23,5,5);cx.fillRect(Math.round(x)+34,Math.round(y)+23,5,5);}
+}
+function bg(){
+  cx.fillStyle=PAL.sky;cx.fillRect(0,0,W,H);
+  cx.fillStyle=PAL.mid;
+  for(let i=0;i<6;i++){const x=((i*131 - tick*0.25)%(W+120))-60;
+    cx.fillRect(Math.round(x),60+((i*37)%40),46,8);}
+  cx.fillStyle=PAL.dark;cx.fillRect(0,GROUND+4,W,3);
+  cx.fillStyle=PAL.mid;
+  for(let i=0;i<14;i++){const x=((i*73 - tick*1.2)%(W+40))-20;cx.fillRect(Math.round(x),GROUND+12,10,3);}
+}
+function hud(){
+  cx.fillStyle=PAL.ink;cx.font='12px monospace';
+  cx.fillText('DODGED '+dodged+'/3',10,18);
+}
+function banner(l1,l2){
+  cx.fillStyle='rgba(15,56,15,.82)';cx.fillRect(0,H/2-46,W,92);
+  cx.fillStyle=PAL.sky;cx.textAlign='center';
+  cx.font='bold 20px monospace';cx.fillText(l1,W/2,H/2-6);
+  cx.font='12px monospace';cx.fillText(l2,W/2,H/2+22);
+  cx.textAlign='left';
+}
+function loop(ts){
+  if(!lastTs)lastTs=ts||performance.now();
+  const now=ts||performance.now();
+  const k=Math.min(3,Math.max(0,(now-lastTs)/16.6667)); lastTs=now;
+  tick+=k;
+  const sx=shake>0?(Math.random()*4-2):0, sy=shake>0?(Math.random()*4-2):0;
+  if(shake>0)shake-=k;
+  cx.save();cx.translate(sx,sy);
+  bg();
+
+  if(state==='run'){
+    vy+=0.44*k; py+=vy*k; if(py>0){py=0;vy=0;}
+    speed=2.3+dodged*0.75;
+    tors.forEach(t=>t.x-=speed*k);
+    const px=70, pw=54, ph=54;
+    const pyy=GROUND-ph+py;
+    for(const t of tors){
+      const tw=34, th=55, tx=t.x-tw/2, ty=GROUND-th;
+      if(px<tx+tw-8 && px+pw-12>tx && pyy+ph>ty+20){state='lose';shake=14;}
+      if(!t.passed && t.x < px-10){t.passed=true;dodged++;scoreEl.textContent='DODGED '+dodged+'/3';
+        if(dodged>=3){state='win';}}
+    }
+    tors=tors.filter(t=>t.x>-60);
+    if(state==='run' && dodged<3 && (tors.length===0 || tors[tors.length-1].x < W-150-Math.random()*110)) spawn(0);
+    tors.forEach(t=>drawTornado(t.x,GROUND,tick));
+    drawPika(px,pyy);
+  }else{
+    tors.forEach(t=>drawTornado(t.x,GROUND,tick));
+    drawPika(70,GROUND-54+py);
+    if(state==='win') banner("YOU DODGED 'EM ALL!","НАЖМИ КНОПКУ, ЧТОБЫ СЫГРАТЬ ЕЩЁ");
+    if(state==='lose') banner("IT'S SUPER EFFECTIVE...","ТОРНАДО ПОБЕДИЛО — ПОПРОБУЙ СНОВА");
+  }
+  hud();
+  cx.restore();
+  raf=requestAnimationFrame(loop);
+}
+function startGame(){lastTs=0;if(!running){running=true;raf=requestAnimationFrame(loop);}reset();}
+function stopGame(){if(raf)cancelAnimationFrame(raf);raf=null;running=false;state='idle';idleFrame();}
+function idleFrame(){
+  cx.save();bg();drawPika(70,GROUND-54);
+  banner("GOTTA DODGE 'EM ALL","НАЖМИ КНОПКУ — УВЕРНИСЬ ОТ 3 ТОРНАДО");
+  cx.restore();
+}
+pika.addEventListener('load',()=>{if(!running)idleFrame();});
+idleFrame();
+onSlideChange=(i)=>{ if(slides[i].id!=='gameSlide') stopGame(); };
+document.getElementById('gstart').onclick=startGame;
+if(location.search.includes('play')) addEventListener('load',()=>setTimeout(startGame,300));
+cv.addEventListener('mousedown',e=>{e.preventDefault(); if(state==='run')jump(); else startGame();});
+cv.addEventListener('touchstart',e=>{e.preventDefault(); if(state==='run')jump(); else startGame();},{passive:false});
+addEventListener('keydown',e=>{
+  if(slides[cur].id!=='gameSlide')return;
+  if(e.code==='Space'||e.key==='ArrowUp'){e.preventDefault(); if(state==='run')jump(); else startGame();}
+});
+</script>
+</body>
+</html>
