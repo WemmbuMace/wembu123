@@ -105,14 +105,14 @@
   </header>
   <main class="shell" aria-live="polite">
     <div class="progress-wrap" id="progressWrap">
-      <div class="progress-meta"><span id="sectionName">ГОТОВЫ НАЧАТЬ?</span><span id="progressText">0 / 17</span></div>
+      <div class="progress-meta"><span id="sectionName">ГОТОВЫ НАЧАТЬ?</span><span id="progressText">0 / 19</span></div>
       <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
     </div>
     <section class="content hero" id="hero">
       <div class="hero-icon">✧</div>
       <div class="eyebrow">ПРОВЕРЬ СВОЮ ЭРУДИЦИЮ</div>
       <h1>Викторина<br/><span>для 8 класса</span></h1>
-      <p class="lead">17 вопросов из мира игр, школьных предметов и общей эрудиции. Сначала вопрос — затем ответ. Готовы?</p>
+      <p class="lead">19 вопросов из мира игр, школьных предметов и общей эрудиции. Сначала вопрос — затем ответ. Готовы?</p>
       <div class="chips"><span class="chip">🎮 Игры и пасхалки</span><span class="chip">📚 Школьная программа</span><span class="chip">🧠 Эрудиция и логика</span></div>
     </section>
     <section class="content hide" id="questionScreen">
@@ -130,8 +130,8 @@
       <div class="done-mark">✦</div>
       <div class="eyebrow">ВИКТОРИНА ЗАВЕРШЕНА</div>
       <h1>Отличная<br/><span>работа!</span></h1>
-      <p class="lead">Вы прошли все 17 вопросов. Можно начать заново и проверить, насколько хорошо запомнились ответы.</p>
-      <div class="chips"><span class="chip">17 вопросов</span><span class="chip">3 тематических раздела</span></div>
+      <p class="lead">Вы прошли все 19 вопросов. Можно начать заново и проверить, насколько хорошо запомнились ответы.</p>
+      <div class="chips"><span class="chip">19 вопросов</span><span class="chip">3 тематических раздела</span></div>
     </section>
     <footer class="footer" id="footer">
       <div class="hint" id="hint">Нажмите «Начать викторину»</div>
@@ -145,7 +145,9 @@
 <div class="toast" id="toast">Полноэкранный режим недоступен</div>
 <script>
 const quiz = [
-  { category: 'Игры и пасхалки', type: 'games', label: 'Minecraft', q: 'Какой материал необходим для создания портала в Нижний мир (Ад) и сколько минимум блоков нужно для его рамки?', a: 'Обсидиан, минимум 10 блоков.' },
+  { category: 'Игры и пасхалки', type: 'games', label: 'Minecraft', q: 'Какая еда в Minecraft считается лучшей и почему?', a: 'Золотая морковь — у неё самая высокая насыщенность (14,4). Из обычной еды лучшие стейк и жареная свинина: по 8 единиц голода и 12,8 насыщения.' },
+  { category: 'Игры и пасхалки', type: 'games', label: 'Minecraft', q: 'Сколько максимум блоков помещается в одной ячейке инвентаря в Minecraft?', a: '64. Но вёдра, яйца и снежки лежат по 16, а инструменты, оружие и броня — по одному.' },
+  { category: 'Игры и пасхалки', type: 'games', label: 'Minecraft', q: 'Какой моб стал лицом Minecraft и попал на логотип игры?', a: 'Крипер. Он появился случайно: Нотч перепутал высоту и длину при создании модели свиньи.' },
   { category: 'Игры и пасхалки', type: 'games', label: 'Minecraft · Пасхалка', q: 'Какое имя нужно написать на бирке и повесить на любого моба, чтобы он перевернулся вверх ногами?', a: 'Dinnerbone или Grumm.' },
   { category: 'Игры и пасхалки', type: 'games', label: 'Undertale', q: 'Как зовут низкорослого скелета в синей куртке, который постоянно травит каламбуры и является самым сложным боссом на пути Геноцида?', a: 'Санс.' },
   { category: 'Игры и пасхалки', type: 'games', label: 'Undertale', q: 'Какой цвет души у главного героя, символизирующий «Решимость»?', a: 'Красный.' },
