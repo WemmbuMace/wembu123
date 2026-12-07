@@ -1,231 +1,684 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="theme-color" content="#090d1b" />
-<meta name="description" content="Интерактивная викторина для 8 класса: игры, школьная программа, эрудиция и логика." />
-<title>Викторина для 8 класса</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Викторина — игры, логика, история, наука</title>
+<link rel="icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Archivo+Black&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --bg: #080c19;
-    --panel: rgba(19, 27, 51, .86);
-    --panel-2: rgba(26, 36, 67, .82);
-    --text: #f4f6ff;
-    --muted: #aab3d0;
-    --line: rgba(255,255,255,.11);
-    --a: #62e6d4;
-    --b: #a98bff;
-    --c: #ffbd69;
-    --good: #87e7a8;
-    --shadow: 0 28px 90px rgba(0,0,0,.42);
-  }
-  * { box-sizing: border-box; }
-  html, body { min-height: 100%; }
-  body {
-    margin: 0; color: var(--text); font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
-    background:
-      radial-gradient(ellipse at 12% 12%, rgba(75, 92, 190, .22), transparent 33%),
-      radial-gradient(ellipse at 88% 82%, rgba(0, 193, 176, .14), transparent 30%),
-      linear-gradient(145deg, #080c19 0%, #10162b 52%, #090d1b 100%);
-    display: flex; align-items: center; justify-content: center; padding: 26px 16px; overflow-x: hidden;
-  }
-  body::before {
-    content: ""; position: fixed; inset: 0; pointer-events: none; opacity: .18;
-    background-image: linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px);
-    background-size: 42px 42px; mask-image: linear-gradient(to bottom, black, transparent 90%);
-  }
-  .app { width: min(900px, 100%); position: relative; z-index: 1; }
-  .topbar { display:flex; justify-content:space-between; align-items:center; gap:16px; margin: 0 2px 15px; }
-  .brand { display:flex; align-items:center; gap:10px; color:#dce4ff; font-size:13px; letter-spacing:.13em; font-weight:800; text-transform:uppercase; }
-  .brand-mark { width:30px; height:30px; display:grid; place-items:center; border:1px solid rgba(98,230,212,.45); color:var(--a); border-radius:10px; box-shadow:0 0 24px rgba(98,230,212,.12); }
-  .tools { display:flex; gap:8px; }
-  .icon-btn { width:38px; height:38px; display:grid; place-items:center; color:var(--muted); border:1px solid var(--line); background:rgba(255,255,255,.035); border-radius:12px; cursor:pointer; transition:.2s; }
-  .icon-btn:hover { color:white; border-color:rgba(255,255,255,.3); background:rgba(255,255,255,.08); }
-  .shell { min-height: min(650px, calc(100vh - 115px)); background:linear-gradient(145deg, rgba(20,29,56,.94), rgba(12,18,38,.96)); border:1px solid rgba(255,255,255,.13); border-radius:28px; box-shadow:var(--shadow); overflow:hidden; position:relative; }
-  .shell::before { content:""; position:absolute; width:420px; height:420px; border-radius:50%; top:-300px; right:-110px; background:rgba(106,123,255,.12); filter:blur(4px); pointer-events:none; }
-  .progress-wrap { padding:22px 30px 0; position:relative; }
-  .progress-meta { display:flex; align-items:center; justify-content:space-between; gap:12px; color:var(--muted); font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
-  .progress-track { height:5px; width:100%; margin-top:13px; background:rgba(255,255,255,.08); border-radius:99px; overflow:hidden; }
-  .progress-bar { height:100%; width:0; border-radius:99px; background:linear-gradient(90deg,var(--a),var(--b)); box-shadow:0 0 18px rgba(98,230,212,.42); transition:width .35s ease; }
-  .content { min-height:490px; padding:48px 8.5% 42px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; position:relative; }
-  .eyebrow { color:var(--a); font-size:12px; font-weight:800; letter-spacing:.2em; text-transform:uppercase; margin-bottom:20px; }
-  .hero-icon { width:78px; height:78px; display:grid; place-items:center; font-size:36px; border-radius:24px; margin-bottom:26px; background:linear-gradient(145deg,rgba(98,230,212,.18),rgba(169,139,255,.13)); border:1px solid rgba(255,255,255,.13); box-shadow:0 14px 45px rgba(98,230,212,.08); }
-  h1 { font-size:clamp(34px,6vw,58px); line-height:1.04; letter-spacing:-.045em; margin:0; max-width:720px; }
-  .hero h1 span { color:var(--a); text-shadow:0 0 34px rgba(98,230,212,.22); }
-  .lead { color:var(--muted); font-size:16px; line-height:1.7; max-width:540px; margin:20px auto 0; }
-  .chips { display:flex; flex-wrap:wrap; justify-content:center; gap:9px; margin-top:30px; }
-  .chip { padding:9px 13px; border-radius:99px; font-size:12px; color:#dbe2fb; border:1px solid var(--line); background:rgba(255,255,255,.035); }
-  .tag { display:inline-flex; align-items:center; gap:8px; border-radius:99px; padding:9px 14px; font-size:12px; font-weight:800; letter-spacing:.07em; text-transform:uppercase; border:1px solid currentColor; margin-bottom:24px; }
-  .tag::before { content:""; width:7px; height:7px; background:currentColor; border-radius:50%; box-shadow:0 0 12px currentColor; }
-  .question { font-size:clamp(25px,4.2vw,39px); line-height:1.28; letter-spacing:-.025em; max-width:710px; font-weight:750; }
-  .number { color:rgba(255,255,255,.18); font-size:clamp(54px,10vw,100px); line-height:1; font-weight:900; letter-spacing:-.08em; margin-bottom:12px; }
-  .answer-label { color:var(--good); font-size:12px; font-weight:900; letter-spacing:.22em; text-transform:uppercase; margin-bottom:19px; }
-  .answer { font-size:clamp(30px,5vw,48px); line-height:1.18; font-weight:850; letter-spacing:-.035em; max-width:720px; color:#f7fff9; text-shadow:0 0 35px rgba(135,231,168,.13); }
-  .answer-note { color:var(--muted); font-size:14px; margin-top:16px; }
-  .footer { display:flex; align-items:center; justify-content:space-between; gap:14px; padding:0 30px 26px; }
-  .hint { color:rgba(201,210,238,.57); font-size:12px; }
-  .actions { display:flex; align-items:center; gap:10px; }
-  button { font:inherit; }
-  .btn { border:0; cursor:pointer; border-radius:14px; padding:14px 20px; font-weight:800; font-size:14px; transition:transform .18s, filter .18s, background .18s; }
-  .btn:hover { transform:translateY(-2px); filter:brightness(1.07); }
-  .btn:active { transform:translateY(0); }
-  .btn-primary { color:#07131b; background:linear-gradient(100deg,#75f0da,#9debd1); box-shadow:0 9px 26px rgba(98,230,212,.18); }
-  .btn-secondary { color:#e4e9ff; background:rgba(255,255,255,.06); border:1px solid var(--line); }
-  .btn:focus-visible, .icon-btn:focus-visible { outline:3px solid rgba(98,230,212,.65); outline-offset:3px; }
-  .hide { display:none !important; }
-  .category-games { color:var(--a); background:rgba(98,230,212,.08); }
-  .category-school { color:var(--b); background:rgba(169,139,255,.09); }
-  .category-mind { color:var(--c); background:rgba(255,189,105,.09); }
-  .done-mark { color:var(--good); font-size:58px; margin-bottom:20px; }
-  .toast { position:fixed; bottom:18px; left:50%; transform:translate(-50%,15px); opacity:0; color:#e7edff; font-size:12px; background:#202b4d; border:1px solid var(--line); border-radius:10px; padding:9px 13px; transition:.2s; pointer-events:none; }
-  .toast.show { opacity:1; transform:translate(-50%,0); }
-  @media (max-width:600px) {
-    body { padding:12px; align-items:stretch; }
-    .topbar { margin-bottom:10px; }
-    .shell { min-height:calc(100dvh - 74px); border-radius:22px; display:flex; flex-direction:column; }
-    .progress-wrap { padding:18px 18px 0; }
-    .content { flex:1; min-height:420px; padding:38px 22px 30px; }
-    .footer { padding:0 18px 20px; align-items:flex-end; }
-    .hint { max-width:115px; line-height:1.45; }
-    .btn { padding:13px 15px; font-size:13px; }
-    .actions { gap:7px; }
-  }
-  @media (prefers-reduced-motion:reduce) { *,*::before,*::after { transition:none !important; } }
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#07070d; --panel:#11121c; --panel2:#171926; --edge:#272a3d;
+  --ink:#eef1fb; --dim:#8e95b4;
+  --games:#ffcf00; --logic:#8b7bff; --hist:#ff7a45; --sci:#2fd6a8;
+  --accent:var(--games);
+}
+html{-webkit-text-size-adjust:100%}
+body{min-height:100dvh;background:var(--bg);color:var(--ink);
+  font-family:'Inter',system-ui,sans-serif;overflow-x:hidden;display:flex;flex-direction:column}
+
+/* ---------- CRT backdrop ---------- */
+.bg{position:fixed;inset:0;z-index:0;pointer-events:none}
+.bg .glow{position:absolute;inset:-20%;filter:blur(10px);
+  background:
+    radial-gradient(42% 38% at 16% 12%, rgba(255,207,0,.16), transparent 70%),
+    radial-gradient(42% 38% at 84% 18%, rgba(139,123,255,.17), transparent 70%),
+    radial-gradient(55% 45% at 30% 98%, rgba(255,122,69,.13), transparent 70%),
+    radial-gradient(55% 45% at 78% 96%, rgba(47,214,168,.12), transparent 70%)}
+.bg .grid{position:absolute;inset:0;opacity:.3;
+  background-image:linear-gradient(rgba(255,255,255,.055) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(255,255,255,.055) 1px,transparent 1px);
+  background-size:48px 48px;
+  -webkit-mask-image:radial-gradient(85% 70% at 50% 35%,#000,transparent 85%);
+          mask-image:radial-gradient(85% 70% at 50% 35%,#000,transparent 85%)}
+.bg .scan{position:absolute;inset:0;opacity:.28;mix-blend-mode:overlay;
+  background:repeating-linear-gradient(to bottom,rgba(255,255,255,.10) 0 1px,transparent 1px 4px)}
+.bg .vig{position:absolute;inset:0;box-shadow:inset 0 0 220px 60px rgba(0,0,0,.85)}
+
+.wrap{position:relative;z-index:1;width:100%;max-width:1000px;margin:0 auto;
+  padding:28px 20px 44px;flex:1;display:flex;flex-direction:column}
+
+/* ---------- shared ---------- */
+.px{font-family:'Press Start 2P',monospace;letter-spacing:.02em;line-height:1.7}
+.btn{font:inherit;font-weight:700;cursor:pointer;border:none;border-radius:14px;
+  padding:16px 26px;font-size:16px;color:#0b0b12;background:var(--accent);
+  box-shadow:0 8px 0 rgba(0,0,0,.45),0 18px 40px -14px var(--accent);
+  transition:transform .12s ease,box-shadow .12s ease}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 0 rgba(0,0,0,.45),0 24px 50px -14px var(--accent)}
+.btn:active{transform:translateY(3px);box-shadow:0 4px 0 rgba(0,0,0,.45)}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--edge);box-shadow:none}
+.btn.ghost:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-2px);box-shadow:none}
+.btn.sm{padding:11px 16px;font-size:13px;border-radius:11px}
+.btn:disabled{opacity:.3;pointer-events:none}
+
+.screen{display:none;animation:in .45s cubic-bezier(.2,.8,.2,1) both}
+.screen.on{display:flex;flex-direction:column;flex:1}
+@keyframes in{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+
+/* ---------- pokemon decor ---------- */
+.pika,.ball{display:block;image-rendering:pixelated;pointer-events:none}
+.decor{position:absolute;pointer-events:none;z-index:2}
+.decor.tr{top:-14px;right:16px}
+.decor.tr .pika{animation:hop 2.8s ease-in-out infinite;filter:drop-shadow(0 4px 10px rgba(0,0,0,.6))}
+@keyframes hop{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-6px) rotate(3deg)}}
+.decor.br{bottom:-10px;right:-10px;opacity:.16}
+.decor.br .ball{animation:spin 14s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.decor.bl{bottom:14px;left:-12px;opacity:.1}
+.herodec{display:flex;align-items:center;justify-content:center;gap:16px}
+.herodec .ball{animation:bob 3.6s ease-in-out infinite}
+.herodec .pika{animation:hop 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-10px)}}
+
+/* ---------- HERO ---------- */
+#hero{justify-content:center;gap:30px;text-align:center;align-items:center}
+.eyebrow{display:inline-flex;align-items:center;gap:12px;font-size:11px;color:var(--dim)}
+.eyebrow .blip{width:9px;height:9px;border-radius:50%;background:var(--games);
+  box-shadow:0 0 0 0 rgba(255,207,0,.6);animation:pulse 1.9s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 14px rgba(255,207,0,0)}100%{box-shadow:0 0 0 0 rgba(255,207,0,0)}}
+h1{font-family:'Archivo Black',sans-serif;font-size:clamp(42px,11vw,92px);line-height:.9;
+  letter-spacing:-.035em;text-transform:uppercase}
+h1 .a{color:var(--games)} h1 .b{color:var(--logic)} h1 .c{color:var(--hist)} h1 .d{color:var(--sci)}
+.lede{max-width:580px;color:#b9c0dd;font-size:clamp(15px,2.4vw,18px);line-height:1.6}
+.lede b{color:var(--ink)}
+
+.carts{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;width:100%;max-width:760px}
+.cart{position:relative;text-align:left;cursor:pointer;border-radius:16px;overflow:hidden;
+  font:inherit;color:var(--ink);
+  background:linear-gradient(180deg,var(--panel2),var(--panel));
+  border:2px solid var(--edge);padding:16px 14px 18px;
+  transition:transform .16s ease,border-color .16s ease}
+.cart:hover{transform:translateY(-4px);border-color:var(--g)}
+.cart::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:var(--g)}
+.cart .ico{font-size:24px;line-height:1;margin-bottom:10px;display:block}
+.cart b{display:block;font-family:'Archivo Black',sans-serif;font-size:14px;letter-spacing:-.01em}
+.cart small{display:block;margin-top:5px;font-size:11px;color:var(--dim)}
+.cart[data-c="games"]{--g:var(--games)} .cart[data-c="logic"]{--g:var(--logic)}
+.cart[data-c="hist"]{--g:var(--hist)}   .cart[data-c="sci"]{--g:var(--sci)}
+.cart .tiny{position:absolute;right:8px;bottom:8px;opacity:.5}
+.hint{font-size:12px;color:var(--dim)}
+kbd{font-family:'Press Start 2P',monospace;font-size:9px;background:var(--panel2);
+  border:1px solid var(--edge);border-bottom-width:3px;border-radius:5px;padding:5px 7px;color:#cfd5f0}
+
+/* ---------- PLAY ---------- */
+#play{gap:18px}
+.topbar{display:flex;align-items:center;gap:14px}
+.topbar .home{font-size:11px;color:var(--dim);background:none;border:none;cursor:pointer;
+  font-family:'Press Start 2P',monospace}
+.topbar .home:hover{color:var(--accent)}
+.count{margin-left:auto;font-size:11px;color:var(--dim)}
+.count b{color:var(--accent)}
+.bar{height:8px;border-radius:99px;background:#1d2031;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);
+  transition:width .35s cubic-bezier(.2,.8,.2,1);box-shadow:0 0 16px var(--accent)}
+
+.card{position:relative;flex:1;display:flex;flex-direction:column;gap:20px;
+  border-radius:22px;padding:clamp(22px,4.5vw,42px);
+  background:linear-gradient(180deg,var(--panel2),var(--panel));
+  border:2px solid var(--edge);overflow:hidden;
+  box-shadow:0 40px 90px -40px rgba(0,0,0,.95),inset 0 1px 0 rgba(255,255,255,.05)}
+.card>.decor.tr{top:12px;right:18px}
+.tagrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tag{display:inline-flex;align-items:center;gap:8px;font-family:'Press Start 2P',monospace;
+  font-size:10px;padding:9px 12px;border-radius:9px;color:#0b0b12;background:var(--accent)}
+.num{font-family:'Press Start 2P',monospace;font-size:10px;color:var(--dim);
+  border:1px solid var(--edge);border-radius:9px;padding:9px 11px}
+.q{font-family:'Archivo Black',sans-serif;font-size:clamp(22px,4.2vw,38px);
+  line-height:1.15;letter-spacing:-.02em;padding-right:44px}
+
+.answer{border-radius:16px;border:2px dashed var(--edge);padding:20px 22px;
+  background:rgba(0,0,0,.28);min-height:112px;display:flex;align-items:center;
+  transition:border-color .25s ease,background .25s ease}
+.answer.shown{border-style:solid;border-color:var(--accent);
+  background:color-mix(in srgb,var(--accent) 9%,rgba(0,0,0,.3))}
+.answer .veil{font-family:'Press Start 2P',monospace;font-size:11px;color:#5f6684}
+.answer .txt{display:none;font-size:clamp(15px,2.4vw,18px);line-height:1.62;color:#dfe4fa}
+.answer .txt b{color:var(--accent)}
+.answer.shown .veil{display:none}
+.answer.shown .txt{display:block;animation:in .35s both}
+
+/* ---------- mini game ---------- */
+.mini{border-radius:16px;border:2px solid var(--edge);background:rgba(0,0,0,.4);overflow:hidden}
+.mhead{display:flex;align-items:center;gap:10px;padding:11px 14px;
+  background:color-mix(in srgb,var(--accent) 14%,rgba(0,0,0,.4));border-bottom:2px solid var(--edge)}
+.mhead .mt{font-size:9px;color:var(--accent)}
+.mhead .ms{margin-left:auto;font-size:9px;color:#cfd5f0}
+#mcanvas{display:block;width:100%;background:#05060b;touch-action:none}
+.mctl{display:flex;align-items:center;gap:10px;padding:12px 14px;flex-wrap:wrap}
+.dpad{margin-left:auto;display:grid;grid-template-columns:repeat(3,38px);grid-template-rows:repeat(2,34px);gap:5px}
+.dpad[hidden]{display:none}
+.dpad button{font:inherit;font-size:15px;cursor:pointer;color:var(--ink);
+  background:var(--panel2);border:2px solid var(--edge);border-bottom-width:4px;border-radius:9px;user-select:none}
+.dpad button:active{border-bottom-width:2px;transform:translateY(2px);color:var(--accent)}
+.dpad .u{grid-column:2;grid-row:1}
+.dpad .l{grid-column:1;grid-row:2}
+.dpad .d{grid-column:2;grid-row:2}
+.dpad .r{grid-column:3;grid-row:2}
+
+.controls{display:flex;gap:12px;align-items:center;margin-top:auto}
+.controls .btn{flex:0 0 auto}
+.controls .reveal{flex:1}
+
+/* ---------- DONE ---------- */
+#done{justify-content:center;align-items:center;text-align:center;gap:24px}
+.trophy{position:relative}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;width:100%;max-width:640px}
+.stat{position:relative;background:var(--panel2);border:2px solid var(--edge);border-radius:14px;padding:16px 10px;overflow:hidden}
+.stat b{display:block;font-family:'Archivo Black',sans-serif;font-size:26px;color:var(--g)}
+.stat span{font-size:10px;color:var(--dim);letter-spacing:.08em}
+.stat[data-c="games"]{--g:var(--games)} .stat[data-c="logic"]{--g:var(--logic)}
+.stat[data-c="hist"]{--g:var(--hist)}   .stat[data-c="sci"]{--g:var(--sci)}
+
+footer{position:relative;z-index:1;text-align:center;padding:0 20px 26px;font-size:10px;color:#565d7d}
+
+@media (max-width:760px){.carts{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:560px){
+  .carts{grid-template-columns:1fr}
+  .cart{display:flex;align-items:center;gap:14px;padding:14px}
+  .cart .ico{margin:0;font-size:22px}
+  .cart::before{width:5px;height:auto;right:auto;bottom:0}
+  .cart .tiny{display:none}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .controls{flex-wrap:wrap}
+  .controls .btn{flex:1 1 auto}
+  .q{padding-right:0}
+  .card>.decor.tr{top:auto;bottom:10px;right:10px;opacity:.35}
+}
 </style>
 </head>
 <body>
-<div class="app">
-  <header class="topbar">
-    <div class="brand"><span class="brand-mark">✦</span> КВИЗ · 8 КЛАСС</div>
-    <div class="tools">
-      <button class="icon-btn" id="fullscreen" aria-label="Полноэкранный режим" title="На весь экран">⛶</button>
-      <button class="icon-btn" id="restartTop" aria-label="Начать заново" title="Начать заново">↻</button>
+<div class="bg"><div class="glow"></div><div class="grid"></div><div class="scan"></div><div class="vig"></div></div>
+
+<div class="wrap">
+
+  <!-- ===================== HERO ===================== -->
+  <section class="screen on" id="hero">
+    <span class="eyebrow px"><span class="blip"></span>INSERT COIN · 2026</span>
+    <div class="herodec"><span data-sprite="ball" data-px="3"></span><span data-sprite="pika" data-px="4"></span><span data-sprite="ball" data-px="3"></span></div>
+    <h1><span class="a">Вик</span><span class="b">то</span><span class="c">ри</span><span class="d">на</span></h1>
+    <p class="lede"><b id="total">18</b> вопросов: игры, логика, история и наука. В игровых вопросах спрятаны <b>мини-игры</b> — можно не только отвечать, но и поиграть.</p>
+
+    <div class="carts">
+      <button class="cart" data-c="games"><span class="ico">🎮</span><b>Игры</b><small><span class="n-games"></span> вопросов · 3 мини-игры</small><span class="tiny" data-sprite="pika" data-px="2"></span></button>
+      <button class="cart" data-c="logic"><span class="ico">🧠</span><b>Логика</b><small><span class="n-logic"></span> вопросов</small><span class="tiny" data-sprite="ball" data-px="2"></span></button>
+      <button class="cart" data-c="hist"><span class="ico">📜</span><b>История</b><small><span class="n-hist"></span> вопросов</small><span class="tiny" data-sprite="ball" data-px="2"></span></button>
+      <button class="cart" data-c="sci"><span class="ico">🔬</span><b>Наука</b><small><span class="n-sci"></span> вопросов</small><span class="tiny" data-sprite="ball" data-px="2"></span></button>
     </div>
-  </header>
-  <main class="shell" aria-live="polite">
-    <div class="progress-wrap" id="progressWrap">
-      <div class="progress-meta"><span id="sectionName">ГОТОВЫ НАЧАТЬ?</span><span id="progressText">0 / 19</span></div>
-      <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+
+    <button class="btn" id="startAll">▶ Играть всё подряд</button>
+    <p class="hint">Листать: <kbd>←</kbd> <kbd>→</kbd> · показать ответ: <kbd>SPACE</kbd></p>
+  </section>
+
+  <!-- ===================== PLAY ===================== -->
+  <section class="screen" id="play">
+    <div class="topbar">
+      <button class="home px" id="home">‹ МЕНЮ</button>
+      <span class="count px"><b id="pos">1</b> / <span id="len">18</span></span>
     </div>
-    <section class="content hero" id="hero">
-      <div class="hero-icon">✧</div>
-      <div class="eyebrow">ПРОВЕРЬ СВОЮ ЭРУДИЦИЮ</div>
-      <h1>Викторина<br/><span>для 8 класса</span></h1>
-      <p class="lead">19 вопросов из мира игр, школьных предметов и общей эрудиции. Сначала вопрос — затем ответ. Готовы?</p>
-      <div class="chips"><span class="chip">🎮 Игры и пасхалки</span><span class="chip">📚 Школьная программа</span><span class="chip">🧠 Эрудиция и логика</span></div>
-    </section>
-    <section class="content hide" id="questionScreen">
-      <div class="tag" id="categoryTag">ИГРЫ И ПАСХАЛКИ</div>
-      <div class="number" id="questionNumber">01</div>
-      <div class="question" id="questionText"></div>
-    </section>
-    <section class="content hide" id="answerScreen">
-      <div class="answer-label">✓ ПРАВИЛЬНЫЙ ОТВЕТ</div>
-      <div class="number" id="answerNumber">01</div>
-      <div class="answer" id="answerText"></div>
-      <div class="answer-note" id="answerNote"></div>
-    </section>
-    <section class="content hide" id="endScreen">
-      <div class="done-mark">✦</div>
-      <div class="eyebrow">ВИКТОРИНА ЗАВЕРШЕНА</div>
-      <h1>Отличная<br/><span>работа!</span></h1>
-      <p class="lead">Вы прошли все 19 вопросов. Можно начать заново и проверить, насколько хорошо запомнились ответы.</p>
-      <div class="chips"><span class="chip">19 вопросов</span><span class="chip">3 тематических раздела</span></div>
-    </section>
-    <footer class="footer" id="footer">
-      <div class="hint" id="hint">Нажмите «Начать викторину»</div>
-      <div class="actions">
-        <button class="btn btn-secondary hide" id="backBtn">Назад</button>
-        <button class="btn btn-primary" id="mainBtn">Начать викторину <span aria-hidden="true">→</span></button>
+    <div class="bar"><i id="fill"></i></div>
+
+    <div class="card">
+      <span class="decor tr" data-sprite="pika" data-px="2"></span>
+      <span class="decor br" data-sprite="ball" data-px="9"></span>
+
+      <div class="tagrow">
+        <span class="tag" id="tag">ИГРЫ</span>
+        <span class="num" id="numq">#01</span>
       </div>
-    </footer>
-  </main>
+      <h2 class="q" id="qtext"></h2>
+
+      <div class="answer" id="ans">
+        <span class="veil px">ОТВЕТ СКРЫТ ███████</span>
+        <p class="txt" id="atext"></p>
+      </div>
+
+      <div class="mini" id="mini" hidden>
+        <div class="mhead"><span class="mt px" id="mtitle">МИНИ-ИГРА</span><span class="ms px" id="mstat">НАЖМИ СТАРТ</span></div>
+        <canvas id="mcanvas"></canvas>
+        <div class="mctl">
+          <button class="btn sm" id="mstart">▶ Старт</button>
+          <span class="hint" id="mhint"></span>
+          <div class="dpad" id="dpad" hidden>
+            <button class="u" data-d="up">↑</button>
+            <button class="l" data-d="left">←</button>
+            <button class="d" data-d="down">↓</button>
+            <button class="r" data-d="right">→</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button class="btn ghost" id="prev">←</button>
+        <button class="btn reveal" id="reveal">Показать ответ</button>
+        <button class="btn ghost" id="next">→</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== DONE ===================== -->
+  <section class="screen" id="done">
+    <div class="trophy herodec"><span data-sprite="ball" data-px="4"></span><span data-sprite="pika" data-px="6"></span><span data-sprite="ball" data-px="4"></span></div>
+    <h1 style="font-size:clamp(32px,7vw,58px)">Game<br>Complete</h1>
+    <p class="lede">Все вопросы пройдены. Можно пройти заново или взять только один раздел.</p>
+    <div class="stats">
+      <div class="stat" data-c="games"><b class="n-games"></b><span>ИГРЫ</span></div>
+      <div class="stat" data-c="logic"><b class="n-logic"></b><span>ЛОГИКА</span></div>
+      <div class="stat" data-c="hist"><b class="n-hist"></b><span>ИСТОРИЯ</span></div>
+      <div class="stat" data-c="sci"><b class="n-sci"></b><span>НАУКА</span></div>
+    </div>
+    <div class="controls" style="justify-content:center;margin:0">
+      <button class="btn" id="again">↻ Ещё раз</button>
+      <button class="btn ghost" id="home2">В меню</button>
+    </div>
+  </section>
+
 </div>
-<div class="toast" id="toast">Полноэкранный режим недоступен</div>
+<footer class="px">ИГРЫ · ЛОГИКА · ИСТОРИЯ · НАУКА</footer>
+
 <script>
-const quiz = [
-  { category: 'Игры и пасхалки', type: 'games', label: 'Minecraft', q: 'Какая еда в Minecraft считается лучшей и почему?', a: 'Золотая морковь — у неё самая высокая насыщенность (14,4). Из обычной еды лучшие стейк и жареная свинина: по 8 единиц голода и 12,8 насыщения.' },
-  { category: 'Игры и пасхалки', type: 'games', label: 'Minecraft', q: 'Сколько максимум блоков помещается в одной ячейке инвентаря в Minecraft?', a: '64. Но вёдра, яйца и снежки лежат по 16, а инструменты, оружие и броня — по одному.' },
-  { category: 'Игры и пасхалки', type: 'games', label: 'Minecraft', q: 'Какой моб стал лицом Minecraft и попал на логотип игры?', a: 'Крипер. Он появился случайно: Нотч перепутал высоту и длину при создании модели свиньи.' },
-  { category: 'Игры и пасхалки', type: 'games', label: 'Minecraft · Пасхалка', q: 'Какое имя нужно написать на бирке и повесить на любого моба, чтобы он перевернулся вверх ногами?', a: 'Dinnerbone или Grumm.' },
-  { category: 'Игры и пасхалки', type: 'games', label: 'Undertale', q: 'Как зовут низкорослого скелета в синей куртке, который постоянно травит каламбуры и является самым сложным боссом на пути Геноцида?', a: 'Санс.' },
-  { category: 'Игры и пасхалки', type: 'games', label: 'Undertale', q: 'Какой цвет души у главного героя, символизирующий «Решимость»?', a: 'Красный.' },
-  { category: 'Игры и пасхалки', type: 'games', label: 'Локации в играх', q: 'На какой океанической планете терпит крушение космический корабль «Аврора» и выживает главный герой в игре Subnautica?', a: 'Планета 4546B.' },
-  { category: 'Игры и пасхалки', type: 'games', label: 'Pac-Man', q: 'Сколько всего привидений преследуют Пакмена в лабиринте в классической версии игры?', a: 'Четверо — Блинки, Пинки, Инки и Клайд.' },
-  { category: 'Игры и пасхалки', type: 'games', label: 'Кино', q: 'Из какого вымышленного сверхпрочного металла сделан щит Капитана Америки в киновселенной Marvel?', a: 'Вибраниум.' },
-  { category: 'Школьная программа (8 класс)', type: 'school', label: 'Литература', q: 'Как звали глухонемого дворника из рассказа И. С. Тургенева «Муму», который спас маленькую собачку и был вынужден позже её утопить по приказу барыни?', a: 'Герасим.' },
-  { category: 'Школьная программа (8 класс)', type: 'school', label: 'История', q: 'В каком году распался СССР?', a: 'В 1991 году (официально — 26 декабря 1991 года).' },
-  { category: 'Школьная программа (8 класс)', type: 'school', label: 'История', q: 'В каком году началась и закончилась Вторая мировая война?', a: '1939–1945 гг.' },
-  { category: 'Школьная программа (8 класс)', type: 'school', label: 'Химия', q: 'Какой химический элемент в таблице Менделеева обозначается буквами Au?', a: 'Золото.' },
-  { category: 'Школьная программа (8 класс)', type: 'school', label: 'Физика', q: 'Как называется прибор для измерения атмосферного давления?', a: 'Барометр.' },
-  { category: 'Школьная программа (8 класс)', type: 'school', label: 'Биология', q: 'Какой орган человека отвечает за перекачивание крови по всему организму, а какой — за её очистку от токсинов?', a: 'Сердце и печень.' },
-  { category: 'Школьная программа (8 класс)', type: 'school', label: 'География', q: 'Какой материк является самым жарким на Земле, а какой — самым холодным?', a: 'Африка и Антарктида.' },
-  { category: 'Общая эрудиция и логика', type: 'mind', label: 'Космос', q: 'Какая планета Солнечной системы самая большая?', a: 'Юпитер.' },
-  { category: 'Общая эрудиция и логика', type: 'mind', label: 'Природа', q: 'Какое животное является самым быстрым сухопутным существом на планете?', a: 'Гепард.' },
-  { category: 'Общая эрудиция и логика', type: 'mind', label: 'Логика', q: 'В комнате горело 7 свечей. Проходил человек и затушил 2 из них. Сколько свечей останется к утру?', a: 'Останутся 2 свечи — те, которые затушили; остальные 5 сгорят.' }
+/* ============================================================
+   pixel sprites (Pokémon decor)
+   ============================================================ */
+const PAL={Y:'#ffcb05',K:'#2b2b2b',W:'#ffffff',R:'#ff5a5a'};
+const SPRITES={
+  pika:[
+    '..K.........K...','..KK.......KK...','...KY.....YK....','...YY.....YY....',
+    '...YYYYYYYYY....','..YYYYYYYYYYY...','.YYKYYYYYYKYYY..','.YYKWYYYYKWYYY..',
+    'RYYYYYYYYYYYYR..','RYYYYKYKYYYYYR..','.YYYYYKKKYYYYY..','.YYYYYYYYYYYYY..',
+    '..YYYYYYYYYYY...','...YYYYYYYYY....'],
+  ball:[
+    '....KKKK....','..KKRRRRKK..','.KRRRRRRRRK.','KRRRRRRRRRRK',
+    'KRRRRKKRRRRK','KKKKKWWKKKKK','KWWWKWWKWWWK','KWWWWKKWWWWK',
+    'KWWWWWWWWWWK','.KWWWWWWWWK.','..KKWWWWKK..','....KKKK....']
+};
+function spriteSVG(name,px){
+  const map=SPRITES[name]; let r='';
+  map.forEach((row,y)=>[...row].forEach((ch,x)=>{
+    const c=PAL[ch]; if(c) r+=`<rect x="${x*px}" y="${y*px}" width="${px}" height="${px}" fill="${c}"/>`;
+  }));
+  const w=map[0].length*px, h=map.length*px;
+  return `<svg class="${name==='pika'?'pika':'ball'}" xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" `
+       + `viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges">${r}</svg>`;
+}
+document.querySelectorAll('[data-sprite]').forEach(el=>{
+  el.innerHTML=spriteSVG(el.dataset.sprite, +(el.dataset.px||2));
+});
+
+/* ============================================================
+   quiz data
+   ============================================================ */
+const CATS={
+  games:{name:'ИГРЫ',    color:'var(--games)'},
+  logic:{name:'ЛОГИКА',  color:'var(--logic)'},
+  hist :{name:'ИСТОРИЯ', color:'var(--hist)'},
+  sci  :{name:'НАУКА',   color:'var(--sci)'}
+};
+
+const QUIZ=[
+  /* ---------- ИГРЫ: 1 Minecraft + 2 Undertale + 1 Pac-Man ---------- */
+  {c:'games', mini:'bulb', q:'Minecraft: что будет, если ударить топором по медной лампе, и какое достижение за это дают?',
+   a:'Если долбить <b>ЛКМ</b> — лампа просто сломается. А если <b>окисленную медную лампу поскоблить топором</b> (ПКМ / «использовать»), окись слезает и лампа светит ярче — за это дают достижение <b>«Лампа Аладдина»</b> (англ. <b>Lighten Up</b>) из вкладки «Приключение». Добавлено в 1.21 «Коварные испытания», ID — <b>adventure/lighten_up</b>.'},
+  {c:'games', mini:'soul', q:'Undertale: кто такой Меттатон на самом деле — робот или нет?',
+   a:'Он <b>призрак в роботизированном теле</b>. Тело для него собрала <b>Альфис</b>. До этого он был обычным духом — <b>двоюродным братом Напстаблука</b>, жил рядом и помогал с фермой улиток. Папирус в шутку зовёт его «Хапстаблуком».'},
+  {c:'games', q:'Undertale: что произойдёт, если щёлкнуть переключатель на спине Меттатона?',
+   a:'Он превратится в <b>Mettaton EX</b> — тело, которое он сам заказал у Альфис, и бой станет телешоу с рейтингом вместо полоски HP. А на пути <b>геноцида</b> он выходит в боевой форме <b>Mettaton NEO</b> — и погибает с одного удара.'},
+  {c:'games', mini:'pac', q:'Pac-Man: сколько очков даёт вишня и когда она появляется в лабиринте?',
+   a:'Вишня даёт <b>100 очков</b> — это самый первый и самый дешёвый фрукт, выпадает на 1-м уровне. Появляется под домиком призраков, когда съедено <b>70 точек</b>, и второй раз — на <b>170 точках</b>. Висит всего 9–10 секунд и не двигается.'},
+
+  /* ---------- ЛОГИКА ---------- */
+  {c:'logic', q:'Бутылка и пробка вместе стоят 11 рублей. Бутылка дороже пробки на 10 рублей. Сколько стоит пробка?',
+   a:'<b>50 копеек.</b> Не 1 рубль! Если пробка стоит 1 рубль, бутылка была бы 11, а вместе 12. При пробке 0,5 бутылка стоит 10,5 — разница ровно 10, сумма ровно 11.'},
+  {c:'logic', q:'Лилии на пруду каждый день удваиваются и за 48 дней закрывают весь пруд. За сколько дней они закроют половину пруда?',
+   a:'<b>За 47 дней.</b> Раз площадь удваивается каждый день, то за день до полного покрытия закрыта ровно половина.'},
+  {c:'logic', q:'5 станков делают 5 деталей за 5 минут. Сколько минут нужно 100 станкам, чтобы сделать 100 деталей?',
+   a:'<b>5 минут.</b> Один станок делает одну деталь за 5 минут, и станки работают параллельно — сколько бы их ни было, время то же.'},
+  {c:'logic', q:'У отца Марии пять дочерей: Чача, Чече, Чичи, Чочо… Как зовут пятую?',
+   a:'<b>Мария.</b> Ответ прямо в условии — ловушка в том, что мозг цепляется за ритм и хочет сказать «Чучу».'},
+  {c:'logic', q:'Электричка едет на восток, а ветер дует на запад. В какую сторону относит дым?',
+   a:'<b>Никуда — у электрички нет дыма.</b> Она идёт на электричестве.'},
+
+  /* ---------- ИСТОРИЯ ---------- */
+  {c:'hist', q:'Сколько на самом деле длилась Столетняя война?',
+   a:'<b>116 лет</b> — с 1337 по 1453 год. Это была не одна непрерывная война, а серия конфликтов Англии и Франции с длинными перемириями.'},
+  {c:'hist', q:'Какая война считается самой короткой в истории?',
+   a:'<b>Англо-занзибарская война</b> 27 августа 1896 года. Она длилась около <b>38 минут</b>: британские корабли обстреляли дворец султана, и на этом всё закончилось.'},
+  {c:'hist', q:'Кто первым полетел в космос, когда и сколько длился полёт?',
+   a:'<b>Юрий Гагарин</b>, <b>12 апреля 1961 года</b>, корабль «Восток-1». Полёт занял <b>108 минут</b> — один виток вокруг Земли.'},
+  {c:'hist', q:'Какая империя была самой большой по площади за всю историю?',
+   a:'<b>Британская империя</b> — около <b>35,5 млн км²</b> на пике в 1920-х, примерно четверть всей земной суши. Отсюда и фраза «над империей никогда не заходит солнце».'},
+  {c:'hist', q:'В каком году пала Западная Римская империя?',
+   a:'<b>476 год.</b> Варварский военачальник <b>Одоакр</b> сверг последнего императора <b>Ромула Августула</b>. Восточная империя (Византия) после этого прожила ещё почти тысячу лет — до 1453 года.'},
+
+  /* ---------- НАУКА ---------- */
+  {c:'sci', q:'Какой природный минерал самый твёрдый и как это измеряют?',
+   a:'<b>Алмаз</b> — <b>10 из 10</b> по шкале Мооса, максимум. Шкала показывает, что чем царапается: алмаз царапает всё, а его самого — только другой алмаз.'},
+  {c:'sci', q:'Сколько времени свет от Солнца летит до Земли?',
+   a:'Примерно <b>8 минут 20 секунд</b> (около 499 секунд). То есть мы всегда видим Солнце таким, каким оно было 8 минут назад.'},
+  {c:'sci', q:'Почему небо голубое, а закат красный?',
+   a:'<b>Рассеяние Рэлея.</b> Молекулы воздуха сильнее разбрасывают короткие — синие — волны, поэтому днём небо синее. На закате свет идёт через толстый слой атмосферы, синее рассеивается полностью, и до глаз доходит только красно-оранжевое.'},
+  {c:'sci', q:'Какой орган человека способен полностью восстановиться после потери большей части?',
+   a:'<b>Печень.</b> Она может отрасти почти до исходного объёма, даже если удалить до 70 % тканей — поэтому возможна пересадка части печени от живого донора.'}
 ];
-let index = -1;
-let showingAnswer = false;
-const $ = id => document.getElementById(id);
-const screens = ['hero','questionScreen','answerScreen','endScreen'];
-function showScreen(name) { screens.forEach(id => $(id).classList.toggle('hide', id !== name)); }
-function groupTitle(item) { return item.category.toUpperCase(); }
-function updateProgress() {
-  const done = Math.max(0, index + (showingAnswer ? 1 : 0));
-  $('progressText').textContent = `${Math.max(0,index+1)} / ${quiz.length}`;
-  $('progressBar').style.width = `${done / quiz.length * 100}%`;
-  $('sectionName').textContent = index < 0 ? 'ГОТОВЫ НАЧАТЬ?' : groupTitle(quiz[index]);
-}
-function renderQuestion() {
-  const item = quiz[index];
-  showingAnswer = false;
-  $('categoryTag').className = `tag category-${item.type}`;
-  $('categoryTag').textContent = item.label;
-  $('questionNumber').textContent = String(index+1).padStart(2,'0');
-  $('questionText').textContent = item.q;
-  $('hint').textContent = 'Подумайте, прежде чем открыть ответ';
-  $('backBtn').classList.toggle('hide', index === 0);
-  $('mainBtn').innerHTML = 'Показать ответ <span aria-hidden="true">→</span>';
-  showScreen('questionScreen'); updateProgress();
-}
-function renderAnswer() {
-  const item = quiz[index];
-  showingAnswer = true;
-  $('answerNumber').textContent = String(index+1).padStart(2,'0');
-  $('answerText').textContent = item.a;
-  $('answerNote').textContent = item.label;
-  $('hint').textContent = `Вопрос ${index+1} из ${quiz.length}`;
-  $('backBtn').classList.remove('hide');
-  $('mainBtn').innerHTML = index === quiz.length-1 ? 'Завершить <span aria-hidden="true">✓</span>' : 'Следующий вопрос <span aria-hidden="true">→</span>';
-  showScreen('answerScreen'); updateProgress();
-}
-function startOver() { index = -1; showingAnswer = false; $('progressBar').style.width='0'; $('progressText').textContent=`0 / ${quiz.length}`; $('sectionName').textContent='ГОТОВЫ НАЧАТЬ?'; $('hint').textContent='Нажмите «Начать викторину»'; $('mainBtn').innerHTML='Начать викторину <span aria-hidden="true">→</span>'; $('backBtn').classList.add('hide'); showScreen('hero'); }
-function next() {
-  if (index === -1) { index = 0; renderQuestion(); return; }
-  if (!showingAnswer) { renderAnswer(); return; }
-  if (index === quiz.length-1) { $('progressBar').style.width='100%'; $('progressText').textContent=`${quiz.length} / ${quiz.length}`; $('sectionName').textContent='ГОТОВО'; $('hint').textContent=''; $('backBtn').classList.add('hide'); $('mainBtn').textContent='Пройти ещё раз ↻'; showScreen('endScreen'); return; }
-  index++; renderQuestion();
-}
-function back() {
-  if (index < 0) return;
-  if (showingAnswer) { renderQuestion(); return; }
-  if (index > 0) { index--; renderAnswer(); }
-  else startOver();
-}
-$('mainBtn').addEventListener('click', () => { if (index >= 0 && showingAnswer && index === quiz.length-1 && !$('endScreen').classList.contains('hide')) startOver(); else next(); });
-$('backBtn').addEventListener('click', back);
-$('restartTop').addEventListener('click', startOver);
-$('fullscreen').addEventListener('click', async () => {
-  try { if (!document.fullscreenElement) await document.documentElement.requestFullscreen(); else await document.exitFullscreen(); }
-  catch { const t=$('toast'); t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),1800); }
+
+Object.keys(CATS).forEach(c=>{
+  const n=QUIZ.filter(x=>x.c===c).length;
+  document.querySelectorAll('.n-'+c).forEach(e=>e.textContent=n);
 });
-document.addEventListener('keydown', e => {
-  if (e.key === 'ArrowRight' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); next(); }
-  if (e.key === 'ArrowLeft' || e.key === 'Backspace') { e.preventDefault(); back(); }
-  if (e.key.toLowerCase() === 'r') startOver();
+const $=id=>document.getElementById(id);
+$('total').textContent=QUIZ.length;
+
+/* ============================================================
+   mini games
+   ============================================================ */
+const cv=$('mcanvas'), ctx=cv.getContext('2d');
+let game=null;
+
+function fit(h){ cv.width=Math.max(240,Math.floor(cv.clientWidth)); cv.height=h; }
+function stopGame(){ if(game){ game.stop(); game=null; } }
+function setStat(t){ $('mstat').textContent=t; }
+
+function banner(text,color){
+  ctx.fillStyle='rgba(0,0,0,.72)'; ctx.fillRect(0,cv.height/2-26,cv.width,52);
+  ctx.fillStyle=color; ctx.font='bold 17px Inter, sans-serif'; ctx.textAlign='center';
+  ctx.fillText(text, cv.width/2, cv.height/2+6); ctx.textAlign='left';
+}
+function drawSprite(name,x,y,px){
+  const map=SPRITES[name];
+  map.forEach((row,ry)=>[...row].forEach((ch,rx)=>{
+    const c=PAL[ch]; if(!c)return; ctx.fillStyle=c; ctx.fillRect(x+rx*px,y+ry*px,px,px);
+  }));
+}
+
+/* ---- 1. Minecraft: scrape the copper bulb ---- */
+function gameBulb(){
+  fit(190);
+  const W=cv.width,H=cv.height;
+  const LAMP={x:W/2-46,y:H/2-46,w:92,h:92};
+  const SHADES=['#3f7d63','#5c8a5c','#a9713f','#e0a24e','#ffd27a'];
+  let scrapes=0, need=6, t=22, patch=null, over=false, raf=0, last=performance.now();
+
+  const movePatch=()=>{
+    patch={ x:LAMP.x+12+Math.random()*(LAMP.w-34), y:LAMP.y+12+Math.random()*(LAMP.h-34), r:15 };
+  };
+  movePatch();
+
+  function draw(){
+    const stage=Math.min(4,Math.floor(scrapes/need*4));
+    ctx.fillStyle='#05060b'; ctx.fillRect(0,0,W,H);
+    // glow
+    const g=ctx.createRadialGradient(W/2,H/2,10,W/2,H/2,40+stage*52);
+    g.addColorStop(0,`rgba(255,210,120,${.1+stage*.1})`); g.addColorStop(1,'rgba(255,210,120,0)');
+    ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+    // lamp
+    ctx.fillStyle=SHADES[stage]; ctx.fillRect(LAMP.x,LAMP.y,LAMP.w,LAMP.h);
+    ctx.fillStyle='rgba(0,0,0,.35)'; ctx.fillRect(LAMP.x,LAMP.y,LAMP.w,8);
+    ctx.fillStyle='rgba(255,255,255,.16)'; ctx.fillRect(LAMP.x+10,LAMP.y+16,LAMP.w-20,LAMP.h-34);
+    ctx.strokeStyle='#1a1a22'; ctx.lineWidth=4; ctx.strokeRect(LAMP.x,LAMP.y,LAMP.w,LAMP.h);
+    // oxidation patch
+    if(!over&&patch){
+      ctx.fillStyle='#2f6b5a'; ctx.beginPath(); ctx.arc(patch.x+8,patch.y+8,patch.r,0,7); ctx.fill();
+      ctx.strokeStyle='#8fffd0'; ctx.lineWidth=2; ctx.stroke();
+    }
+    drawSprite('pika',10,H-66,3);
+    ctx.fillStyle='#8e95b4'; ctx.font='11px Inter, sans-serif';
+    ctx.fillText('скобли зелёные пятна топором', 56, H-14);
+    if(over) banner(scrapes>=need?'ДОСТИЖЕНИЕ: «ЛАМПА АЛАДДИНА» ✓':'ВРЕМЯ ВЫШЛО', scrapes>=need?'#ffd27a':'#ff7a45');
+  }
+  function loop(now){
+    const dt=(now-last)/1000; last=now;
+    if(!over){ t-=dt; if(t<=0){ t=0; over=true; } setStat(`СКОБЛЕНО ${scrapes}/${need}  ·  ${t.toFixed(1)}С`); }
+    draw(); raf=requestAnimationFrame(loop);
+  }
+  function hit(e){
+    if(over||!patch)return;
+    const r=cv.getBoundingClientRect(), s=cv.width/r.width;
+    const mx=(e.clientX-r.left)*s, my=(e.clientY-r.top)*s;
+    if(Math.hypot(mx-(patch.x+8),my-(patch.y+8))<patch.r+7){
+      scrapes++; if(scrapes>=need){ over=true; setStat('ПОБЕДА! ДОСТИЖЕНИЕ ПОЛУЧЕНО'); } else movePatch();
+    }
+  }
+  cv.addEventListener('pointerdown',hit);
+  raf=requestAnimationFrame(loop);
+  return { dpad:false, hint:'Кликай по зелёным пятнам — 6 раз за 22 секунды.',
+           stop(){ cancelAnimationFrame(raf); cv.removeEventListener('pointerdown',hit); } };
+}
+
+/* ---- 2. Undertale: dodge Mettaton's bombs ---- */
+function gameSoul(){
+  fit(200);
+  const W=cv.width,H=cv.height;
+  const BW=Math.min(380,W-20), PAD=Math.floor((W-BW)/2), PADY=10;
+  let x=W/2, y=H-34, hp=3, t=20, bombs=[], over=false, raf=0, last=performance.now(), spawn=0;
+  const keys={up:0,down:0,left:0,right:0};
+
+  function heart(cx,cy,s){
+    ctx.fillStyle='#ff3b30';
+    ctx.beginPath();
+    ctx.moveTo(cx,cy+s*.75);
+    ctx.bezierCurveTo(cx-s,cy-s*.1,cx-s*.55,cy-s*.9,cx,cy-s*.35);
+    ctx.bezierCurveTo(cx+s*.55,cy-s*.9,cx+s,cy-s*.1,cx,cy+s*.75);
+    ctx.fill();
+  }
+  function draw(){
+    ctx.fillStyle='#05060b'; ctx.fillRect(0,0,W,H);
+    ctx.strokeStyle='#ffffff'; ctx.lineWidth=3; ctx.strokeRect(PAD,PADY,BW,H-PADY*2);
+    drawSprite('ball',PAD+BW-30,PADY+6,2);
+    bombs.forEach(b=>{
+      ctx.fillStyle='#e8e8f0'; ctx.fillRect(b.x-5,b.y-5,10,10);
+      ctx.fillStyle='#ff3b30'; ctx.fillRect(b.x-2,b.y-9,4,4);
+    });
+    heart(x,y,9);
+    ctx.fillStyle='#ff3b30'; ctx.font='bold 12px Inter, sans-serif';
+    ctx.fillText('♥'.repeat(hp)+'♡'.repeat(3-hp), PAD+8, H-PADY-8);
+    if(over) banner(hp>0?'ВЫЖИЛ! РЕЙТИНГ 9999 ✓':'GAME OVER — ОСТАЛАСЬ РЕШИМОСТЬ', hp>0?'#2fd6a8':'#ff3b30');
+  }
+  function loop(now){
+    const dt=Math.min(.05,(now-last)/1000); last=now;
+    if(!over){
+      t-=dt; if(t<=0){ t=0; over=true; setStat('ПОБЕДА! 20 СЕКУНД ВЫЖИЛ'); }
+      const sp=150*dt;
+      if(keys.left)x-=sp; if(keys.right)x+=sp; if(keys.up)y-=sp; if(keys.down)y+=sp;
+      x=Math.max(PAD+10,Math.min(PAD+BW-10,x)); y=Math.max(PADY+12,Math.min(H-PADY-12,y));
+      spawn-=dt;
+      if(spawn<=0){ spawn=Math.max(.14,.42-(20-t)*.012);
+        bombs.push({x:PAD+12+Math.random()*(BW-24), y:PADY, v:70+Math.random()*90+(20-t)*4}); }
+      bombs.forEach(b=>b.y+=b.v*dt);
+      bombs=bombs.filter(b=>{
+        if(Math.abs(b.x-x)<10&&Math.abs(b.y-y)<11){ hp--; if(hp<=0){over=true;setStat('ПРОИГРЫШ');} return false; }
+        return b.y<H-PADY;
+      });
+      if(!over) setStat(`HP ${hp}/3  ·  ДЕРЖИСЬ ${t.toFixed(1)}С`);
+    }
+    draw(); raf=requestAnimationFrame(loop);
+  }
+  raf=requestAnimationFrame(loop);
+  return { dpad:true, hint:'Уворачивайся 20 секунд. Стрелки / WASD или кнопки.',
+    key(d,down){ if(d in keys) keys[d]=down?1:0; },
+    stop(){ cancelAnimationFrame(raf); } };
+}
+
+/* ---- 3. Pac-Man: eat all the dots ---- */
+function gamePac(){
+  const MAZE=[
+    '###########','#.........#','#.##.#.##.#','#.........#',
+    '#.##.#.##.#','#.........#','#.##.#.##.#','#.........#','###########'];
+  const COLS=11, ROWS=9;
+  let cs;
+  (function(){ cv.width=Math.max(240,Math.floor(cv.clientWidth));
+    cs=Math.max(14,Math.min(34,Math.floor((cv.width-8)/COLS)));
+    cv.height=ROWS*cs+8; })();
+  const W=cv.width,H=cv.height, OX=Math.floor((W-COLS*cs)/2), OY=4;
+  const open=(c,r)=> r>=0&&r<ROWS&&c>=0&&c<COLS&&MAZE[r][c]==='.';
+  let dots=new Set(), score=0;
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++) if(open(c,r)) dots.add(c+','+r);
+  let pac={c:5,r:7}, dir='left', want='left', ghost={c:5,r:1}, gdir='down';
+  dots.delete('5,7');
+  let total=dots.size, over=false, win=false, raf=0, last=performance.now(), pt=0, gt=0, mouth=0;
+
+  const cx=c=>OX+c*cs+cs/2, cy=r=>OY+r*cs+cs/2;
+  const DIRS={left:[-1,0],right:[1,0],up:[0,-1],down:[0,1]};
+
+  function step(){
+    const w=DIRS[want]; if(open(pac.c+w[0],pac.r+w[1])) dir=want;
+    const d=DIRS[dir];
+    if(open(pac.c+d[0],pac.r+d[1])){ pac.c+=d[0]; pac.r+=d[1]; }
+    const k=pac.c+','+pac.r;
+    if(dots.has(k)){ dots.delete(k); score+=10; }
+    if(!dots.size){ over=true; win=true; setStat('ПОБЕДА! ВСЕ ТОЧКИ СЪЕДЕНЫ'); }
+  }
+  function gstep(){
+    let best=null,bd=1e9;
+    for(const [k,[dc,dr]] of Object.entries(DIRS)){
+      if(!open(ghost.c+dc,ghost.r+dr))continue;
+      const rev=(dc===-DIRS[gdir][0]&&dr===-DIRS[gdir][1]);
+      const dist=Math.hypot(ghost.c+dc-pac.c,ghost.r+dr-pac.r)+(rev?3.5:0)+Math.random()*.6;
+      if(dist<bd){bd=dist;best=k}
+    }
+    if(best){ gdir=best; ghost.c+=DIRS[best][0]; ghost.r+=DIRS[best][1]; }
+  }
+  function draw(){
+    ctx.fillStyle='#05060b'; ctx.fillRect(0,0,W,H);
+    for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
+      if(MAZE[r][c]==='#'){
+        ctx.fillStyle='#1b2ba8'; ctx.fillRect(OX+c*cs+1,OY+r*cs+1,cs-2,cs-2);
+        ctx.fillStyle='#3246dd'; ctx.fillRect(OX+c*cs+1,OY+r*cs+1,cs-2,2);
+      }
+    }
+    ctx.fillStyle='#ffd9a0';
+    dots.forEach(k=>{ const [c,r]=k.split(',').map(Number);
+      ctx.beginPath(); ctx.arc(cx(c),cy(r),Math.max(2,cs*.11),0,7); ctx.fill(); });
+    // pac
+    const a=Math.abs(Math.sin(mouth))*0.5+0.06;
+    const rot={right:0,down:Math.PI/2,left:Math.PI,up:-Math.PI/2}[dir];
+    ctx.save(); ctx.translate(cx(pac.c),cy(pac.r)); ctx.rotate(rot);
+    ctx.fillStyle='#ffcf00'; ctx.beginPath(); ctx.moveTo(0,0);
+    ctx.arc(0,0,cs*.42,a,Math.PI*2-a); ctx.closePath(); ctx.fill(); ctx.restore();
+    // ghost
+    const gx=cx(ghost.c), gy=cy(ghost.r), gr=cs*.4;
+    ctx.fillStyle='#ff3b30'; ctx.beginPath();
+    ctx.arc(gx,gy-gr*.15,gr,Math.PI,0); ctx.lineTo(gx+gr,gy+gr*.75); ctx.lineTo(gx-gr,gy+gr*.75);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(gx-gr*.35,gy-gr*.2,gr*.26,0,7); ctx.arc(gx+gr*.35,gy-gr*.2,gr*.26,0,7); ctx.fill();
+    if(over) banner(win?'ПОБЕДА! '+score+' ОЧКОВ ✓':'ПОЙМАЛИ! '+score+' ОЧКОВ', win?'#ffcf00':'#ff3b30');
+  }
+  function loop(now){
+    const dt=(now-last)/1000; last=now; mouth+=dt*9;
+    if(!over){
+      pt+=dt; gt+=dt;
+      if(pt>=.15){ pt=0; step(); }
+      if(gt>=.23){ gt=0; gstep(); }
+      if(ghost.c===pac.c&&ghost.r===pac.r){ over=true; setStat('ПРОИГРЫШ — ПРИЗРАК ДОГНАЛ'); }
+      if(!over) setStat(`ОЧКИ ${score}  ·  ТОЧЕК ${dots.size}/${total}`);
+    }
+    draw(); raf=requestAnimationFrame(loop);
+  }
+  raf=requestAnimationFrame(loop);
+  return { dpad:true, hint:'Съешь все точки и не попадись Блинки.',
+    key(d,down){ if(down) want=d; },
+    stop(){ cancelAnimationFrame(raf); } };
+}
+
+const MINIS={
+  bulb:{title:'МИНИ-ИГРА: СОСКОБЛИ ЛАМПУ', run:gameBulb},
+  soul:{title:'МИНИ-ИГРА: УВЕРНИСЬ ОТ МЕТТАТОНА', run:gameSoul},
+  pac :{title:'МИНИ-ИГРА: СЪЕШЬ ВСЕ ТОЧКИ', run:gamePac}
+};
+
+function launch(key){
+  stopGame();
+  game=MINIS[key].run();
+  $('dpad').hidden=!game.dpad;
+  $('mhint').textContent=game.hint||'';
+  $('mstart').textContent='↻ Заново';
+}
+
+/* dpad buttons */
+document.querySelectorAll('#dpad button').forEach(b=>{
+  const d=b.dataset.d;
+  const on=e=>{e.preventDefault(); game&&game.key&&game.key(d,true)};
+  const off=e=>{e.preventDefault(); game&&game.key&&game.key(d,false)};
+  b.addEventListener('pointerdown',on);
+  b.addEventListener('pointerup',off);
+  b.addEventListener('pointerleave',off);
+  b.addEventListener('pointercancel',off);
 });
-startOver();
+$('mstart').onclick=()=>{ const it=deck[i]; if(it&&it.mini) launch(it.mini); };
+
+/* ============================================================
+   quiz flow
+   ============================================================ */
+let deck=[], i=0;
+const screens={hero:$('hero'),play:$('play'),done:$('done')};
+const setAccent=v=>document.documentElement.style.setProperty('--accent',v);
+function go(n){ Object.entries(screens).forEach(([k,el])=>el.classList.toggle('on',k===n)); }
+
+function start(filter){
+  deck = filter ? QUIZ.filter(x=>x.c===filter) : QUIZ.slice();
+  i=0; go('play'); render();
+}
+function render(){
+  stopGame();
+  const it=deck[i];
+  setAccent(CATS[it.c].color);
+  $('tag').textContent=CATS[it.c].name;
+  $('numq').textContent='#'+String(i+1).padStart(2,'0');
+  $('qtext').textContent=it.q;
+  $('atext').innerHTML=it.a;
+  $('ans').classList.remove('shown');
+  $('reveal').textContent='Показать ответ';
+  $('pos').textContent=i+1;
+  $('len').textContent=deck.length;
+  $('fill').style.width=((i+1)/deck.length*100)+'%';
+  $('prev').disabled=i===0;
+  $('next').textContent=i===deck.length-1?'Финиш ✓':'→';
+
+  const m=$('mini');
+  if(it.mini){
+    m.hidden=false;
+    $('mtitle').textContent=MINIS[it.mini].title;
+    $('mstat').textContent='НАЖМИ СТАРТ';
+    $('mstart').textContent='▶ Старт';
+    $('mhint').textContent='';
+    $('dpad').hidden=true;
+    requestAnimationFrame(()=>{ cv.width=Math.max(240,Math.floor(cv.clientWidth)); cv.height=180;
+      ctx.fillStyle='#05060b'; ctx.fillRect(0,0,cv.width,cv.height);
+      drawSprite('pika',cv.width/2-32,cv.height/2-28,4);
+      ctx.fillStyle='#8e95b4'; ctx.font='12px Inter, sans-serif'; ctx.textAlign='center';
+      ctx.fillText('нажми «Старт»', cv.width/2, cv.height/2+44); ctx.textAlign='left'; });
+  } else { m.hidden=true; }
+}
+function reveal(){
+  const a=$('ans'); a.classList.toggle('shown');
+  $('reveal').textContent=a.classList.contains('shown')?'Скрыть ответ':'Показать ответ';
+}
+function next(){ if(i<deck.length-1){i++;render()} else {stopGame();setAccent('var(--games)');go('done')} }
+function prev(){ if(i>0){i--;render()} }
+
+$('startAll').onclick=()=>start(null);
+document.querySelectorAll('.cart').forEach(b=>b.onclick=()=>start(b.dataset.c));
+$('reveal').onclick=reveal;
+$('next').onclick=next;
+$('prev').onclick=prev;
+$('home').onclick=$('home2').onclick=()=>{stopGame();setAccent('var(--games)');go('hero')};
+$('again').onclick=()=>start(null);
+
+const KEYMAP={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',
+  a:'left',d:'right',w:'up',s:'down',ф:'left',в:'right',ц:'up',ы:'down'};
+addEventListener('keydown',e=>{
+  if(!screens.play.classList.contains('on'))return;
+  const d=KEYMAP[e.key]||KEYMAP[e.key.toLowerCase()];
+  if(game&&game.key&&d){ game.key(d,true); e.preventDefault(); return; }
+  if(e.key==='ArrowRight'){next();e.preventDefault()}
+  else if(e.key==='ArrowLeft'){prev();e.preventDefault()}
+  else if(e.key===' '||e.key==='Enter'){reveal();e.preventDefault()}
+});
+addEventListener('keyup',e=>{
+  const d=KEYMAP[e.key]||KEYMAP[e.key.toLowerCase()];
+  if(game&&game.key&&d) game.key(d,false);
+});
 </script>
 </body>
 </html>
