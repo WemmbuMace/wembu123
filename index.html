@@ -52,6 +52,8 @@ body{min-height:100dvh;background:var(--bg);color:var(--ink);
 .btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--edge);box-shadow:none}
 .btn.ghost:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-2px);box-shadow:none}
 .btn.sm{padding:11px 16px;font-size:13px;border-radius:11px}
+a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+a.btn[hidden]{display:none}
 .btn:disabled{opacity:.3;pointer-events:none}
 
 .screen{display:none;animation:in .45s cubic-bezier(.2,.8,.2,1) both}
@@ -209,6 +211,7 @@ footer{position:relative;z-index:1;text-align:center;padding:0 20px 26px;font-si
     </div>
 
     <button class="btn" id="startAll">▶ Играть всё подряд</button>
+    <a class="btn ghost" href="mettaton/" style="text-decoration:none">⚡ Полная битва с Меттатоном (Undertale)</a>
     <p class="hint">Листать: <kbd>←</kbd> <kbd>→</kbd> · показать ответ: <kbd>SPACE</kbd></p>
   </section>
 
@@ -240,6 +243,7 @@ footer{position:relative;z-index:1;text-align:center;padding:0 20px 26px;font-si
         <canvas id="mcanvas"></canvas>
         <div class="mctl">
           <button class="btn sm" id="mstart">▶ Старт</button>
+          <a class="btn sm ghost" id="mfull" href="mettaton/" hidden>⚡ Полная битва</a>
           <span class="hint" id="mhint"></span>
           <div class="dpad" id="dpad" hidden>
             <button class="u" data-d="up">↑</button>
@@ -840,6 +844,7 @@ function render(){
     $('mstart').textContent='▶ Старт';
     $('mhint').textContent='';
     $('dpad').hidden=true;
+    $('mfull').hidden = it.mini!=='soul';
     cancelAnimationFrame(placeholderRaf);
     placeholderRaf=requestAnimationFrame(()=>{ if(game)return;
       cv.width=Math.max(240,Math.floor(cv.clientWidth)); cv.height=180;
