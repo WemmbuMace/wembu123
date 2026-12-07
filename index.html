@@ -282,17 +282,37 @@ footer{position:relative;z-index:1;text-align:center;padding:0 20px 26px;font-si
 /* ============================================================
    pixel sprites (Pokémon decor)
    ============================================================ */
-const PAL={Y:'#ffcb05',K:'#2b2b2b',W:'#ffffff',R:'#ff5a5a'};
+const PAL={Y:'#ffcb05',O:'#e0a100',K:'#2b2b2b',W:'#ffffff',R:'#ff5a5a',
+           G:'#5bbb5b',g:'#3f8f3f',D:'#0f1c0f'};
 const SPRITES={
+  /* Pikachu head — 18×18, symmetric */
   pika:[
-    '..K.........K...','..KK.......KK...','...KY.....YK....','...YY.....YY....',
-    '...YYYYYYYYY....','..YYYYYYYYYYY...','.YYKYYYYYYKYYY..','.YYKWYYYYKWYYY..',
-    'RYYYYYYYYYYYYR..','RYYYYKYKYYYYYR..','.YYYYYKKKYYYYY..','.YYYYYYYYYYYYY..',
-    '..YYYYYYYYYYY...','...YYYYYYYYY....'],
+    '..KKK........KKK..',
+    '..KKK........KKK..',
+    '..KKK........KKK..',
+    '..KYK........KYK..',
+    '..KYK........KYK..',
+    '..KYYK......KYYK..',
+    '..KYYK......KYYK..',
+    '...KKKKKKKKKKKK...',
+    '..KKYYYYYYYYYYKK..',
+    '.KYYYYYYYYYYYYYYK.',
+    'KYYYWKYYYYYYWKYYYK',
+    'KYYYKKYYYYYYKKYYYK',
+    'KRRYYYYYYYYYYYYRRK',
+    'KRRYYYYKYYKYYYYRRK',
+    '.KYYYYYKKKKYYYYYK.',
+    '.KYYYYYYKKYYYYYYK.',
+    '..KKOYYYYYYYYOKK..',
+    '...KKKKKKKKKKKK...'],
   ball:[
     '....KKKK....','..KKRRRRKK..','.KRRRRRRRRK.','KRRRRRRRRRRK',
     'KRRRRKKRRRRK','KKKKKWWKKKKK','KWWWKWWKWWWK','KWWWWKKWWWWK',
-    'KWWWWWWWWWWK','.KWWWWWWWWK.','..KKWWWWKK..','....KKKK....']
+    'KWWWWWWWWWWK','.KWWWWWWWWK.','..KKWWWWKK..','....KKKK....'],
+  /* Creeper face — 8×8 */
+  creeper:[
+    '.GGGGGG.','GGGGGGGG','GDDGGDDG','GDDGGDDG',
+    'GGGDDGGG','GGDDDDGG','GGDDDDGG','GGD..DGG']
 };
 function spriteSVG(name,px){
   const map=SPRITES[name]; let r='';
@@ -321,6 +341,8 @@ const QUIZ=[
   /* ---------- ИГРЫ: 1 Minecraft + 2 Undertale + 1 Pac-Man ---------- */
   {c:'games', mini:'bulb', q:'Minecraft: что будет, если ударить топором по медной лампе, и какое достижение за это дают?',
    a:'Если долбить <b>ЛКМ</b> — лампа просто сломается. А если <b>окисленную медную лампу поскоблить топором</b> (ПКМ / «использовать»), окись слезает и лампа светит ярче — за это дают достижение <b>«Лампа Аладдина»</b> (англ. <b>Lighten Up</b>) из вкладки «Приключение». Добавлено в 1.21 «Коварные испытания», ID — <b>adventure/lighten_up</b>.'},
+  {c:'games', q:'Minecraft: что произойдёт, если в моба ударит молния?',
+   a:'Он <b>превратится в другого моба</b>. Крипер становится <b>заряженным</b> — его взрыв сильнее, и только от него выпадают головы мобов. Свинья превращается в <b>зомби-пиглина</b>, деревенский житель — в <b>ведьму</b>, а муриб меняет цвет с красного на коричневый и обратно. Плюс в грозу иногда спавнится «ловушка-молния»: по ней бьёт разряд, и оттуда вылезают <b>четыре всадника-скелета</b>.'},
   {c:'games', mini:'soul', q:'Undertale: кого Альфис собрала и создала у себя в лаборатории?',
    a:'Главное её творение — <b>тело Меттатона</b>: робот-телезвезда, в котором на самом деле живёт <b>призрак</b>, двоюродный брат Напстаблука. Позже она сделала ему корпус <b>Mettaton EX</b>. А ещё её опыты с <b>Решимостью</b> породили двух «побочных» созданий: <b>Флауи</b> (Решимость, вколотая в золотой цветок) и <b>Амальгаматов</b> — слипшихся монстров, которых она прячет в Истинной лаборатории.'},
   {c:'games', q:'Undertale: что произойдёт, если щёлкнуть переключатель на спине Меттатона?',
@@ -392,191 +414,364 @@ function drawSprite(name,x,y,px){
   }));
 }
 
-/* ---- 1. Minecraft: scrape the copper bulb ---- */
+/* ---- 1. Minecraft: scrape the copper bulbs, dodge the creepers ---- */
 function gameBulb(){
-  fit(190);
-  const W=cv.width,H=cv.height;
-  const LAMP={x:W/2-46,y:H/2-46,w:92,h:92};
-  const SHADES=['#3f7d63','#5c8a5c','#a9713f','#e0a24e','#ffd27a'];
-  let scrapes=0, need=6, t=22, patch=null, over=false, raf=0, last=performance.now();
+  const COLS=5, ROWS=2;
+  cv.width=Math.max(240,Math.floor(cv.clientWidth));
+  const cw=Math.max(52,Math.min(104,Math.floor((cv.width-24)/COLS)));
+  const chh=Math.floor(cw*0.86);
+  cv.height=ROWS*chh+54;
+  const W=cv.width,H=cv.height, OX=Math.floor((W-COLS*cw)/2), OY=42, N=COLS*ROWS;
 
-  const movePatch=()=>{
-    patch={ x:LAMP.x+12+Math.random()*(LAMP.w-34), y:LAMP.y+12+Math.random()*(LAMP.h-34), r:15 };
-  };
-  movePatch();
+  const cells=Array.from({length:N},()=>({type:0,life:0,flash:0,boom:0}));
+  let got=0, need=12, t=30, over=false, win=false, raf=0, last=performance.now();
+  let spawn=.4, combo=0, bestCombo=0, score=0, shake=0, fx=[];
 
+  const rect=i=>({x:OX+(i%COLS)*cw+4, y:OY+((i/COLS)|0)*chh+4, w:cw-8, h:chh-8});
+
+  function spawnOne(){
+    const free=[]; cells.forEach((c,i)=>{ if(c.type===0&&c.flash<=0) free.push(i) });
+    if(!free.length)return;
+    const i=free[(Math.random()*free.length)|0], prog=(30-t)/30;
+    cells[i].type = Math.random() < (.13+prog*.26) ? 2 : 1;
+    cells[i].life = cells[i].type===2 ? 1.0+Math.random()*.5 : Math.max(.68,1.65-prog*.9);
+  }
+  function burst(x,y,col,n){
+    for(let k=0;k<n;k++) fx.push({x,y,vx:(Math.random()-.5)*210,vy:-40-Math.random()*170,
+      life:.5+Math.random()*.35,col});
+  }
   function draw(){
-    const stage=Math.min(4,Math.floor(scrapes/need*4));
+    const sx=shake>0?(Math.random()-.5)*shake:0, sy=shake>0?(Math.random()-.5)*shake:0;
     ctx.fillStyle='#05060b'; ctx.fillRect(0,0,W,H);
-    // glow
-    const g=ctx.createRadialGradient(W/2,H/2,10,W/2,H/2,40+stage*52);
-    g.addColorStop(0,`rgba(255,210,120,${.1+stage*.1})`); g.addColorStop(1,'rgba(255,210,120,0)');
+    ctx.save(); ctx.translate(sx,sy);
+
+    const lit=got/need;
+    const g=ctx.createRadialGradient(W/2,H/2,8,W/2,H/2,30+lit*230);
+    g.addColorStop(0,`rgba(255,210,120,${.05+lit*.22})`); g.addColorStop(1,'rgba(255,210,120,0)');
     ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
-    // lamp
-    ctx.fillStyle=SHADES[stage]; ctx.fillRect(LAMP.x,LAMP.y,LAMP.w,LAMP.h);
-    ctx.fillStyle='rgba(0,0,0,.35)'; ctx.fillRect(LAMP.x,LAMP.y,LAMP.w,8);
-    ctx.fillStyle='rgba(255,255,255,.16)'; ctx.fillRect(LAMP.x+10,LAMP.y+16,LAMP.w-20,LAMP.h-34);
-    ctx.strokeStyle='#1a1a22'; ctx.lineWidth=4; ctx.strokeRect(LAMP.x,LAMP.y,LAMP.w,LAMP.h);
-    // oxidation patch
-    if(!over&&patch){
-      ctx.fillStyle='#2f6b5a'; ctx.beginPath(); ctx.arc(patch.x+8,patch.y+8,patch.r,0,7); ctx.fill();
-      ctx.strokeStyle='#8fffd0'; ctx.lineWidth=2; ctx.stroke();
-    }
-    drawSprite('pika',10,H-66,3);
-    ctx.fillStyle='#8e95b4'; ctx.font='11px Inter, sans-serif';
-    ctx.fillText('скобли зелёные пятна топором', 56, H-14);
-    if(over) banner(scrapes>=need?'ДОСТИЖЕНИЕ: «ЛАМПА АЛАДДИНА» ✓':'ВРЕМЯ ВЫШЛО', scrapes>=need?'#ffd27a':'#ff7a45');
-  }
-  function loop(now){
-    const dt=(now-last)/1000; last=now;
-    if(!over){ t-=dt; if(t<=0){ t=0; over=true; } setStat(`СКОБЛЕНО ${scrapes}/${need}  ·  ${t.toFixed(1)}С`); }
-    draw(); raf=requestAnimationFrame(loop);
-  }
-  function hit(e){
-    if(over||!patch)return;
-    const r=cv.getBoundingClientRect(), s=cv.width/r.width;
-    const mx=(e.clientX-r.left)*s, my=(e.clientY-r.top)*s;
-    if(Math.hypot(mx-(patch.x+8),my-(patch.y+8))<patch.r+7){
-      scrapes++; if(scrapes>=need){ over=true; setStat('ПОБЕДА! ДОСТИЖЕНИЕ ПОЛУЧЕНО'); } else movePatch();
-    }
-  }
-  cv.addEventListener('pointerdown',hit);
-  raf=requestAnimationFrame(loop);
-  return { dpad:false, hint:'Кликай по зелёным пятнам — 6 раз за 22 секунды.',
-           stop(){ cancelAnimationFrame(raf); cv.removeEventListener('pointerdown',hit); } };
-}
 
-/* ---- 2. Undertale: dodge Mettaton's bombs ---- */
-function gameSoul(){
-  fit(200);
-  const W=cv.width,H=cv.height;
-  const BW=Math.min(380,W-20), PAD=Math.floor((W-BW)/2), PADY=10;
-  let x=W/2, y=H-34, hp=3, t=20, bombs=[], over=false, raf=0, last=performance.now(), spawn=0;
-  const keys={up:0,down:0,left:0,right:0};
+    // light meter
+    ctx.font='bold 10px Inter, sans-serif'; ctx.fillStyle='#ffd27a';
+    ctx.fillText('УРОВЕНЬ СВЕТА '+Math.min(15,Math.round(lit*15))+'/15', 14, 14);
+    ctx.textAlign='right'; ctx.fillStyle='#8e95b4';
+    ctx.fillText('КОМБО x'+combo+'   ОЧКИ '+score, W-14, 14); ctx.textAlign='left';
+    ctx.fillStyle='#1d2031'; ctx.fillRect(14,20,W-28,9);
+    ctx.fillStyle='#ffd27a'; ctx.fillRect(14,20,(W-28)*Math.min(1,lit),9);
 
-  function heart(cx,cy,s){
-    ctx.fillStyle='#ff3b30';
-    ctx.beginPath();
-    ctx.moveTo(cx,cy+s*.75);
-    ctx.bezierCurveTo(cx-s,cy-s*.1,cx-s*.55,cy-s*.9,cx,cy-s*.35);
-    ctx.bezierCurveTo(cx+s*.55,cy-s*.9,cx+s,cy-s*.1,cx,cy+s*.75);
-    ctx.fill();
-  }
-  function draw(){
-    ctx.fillStyle='#05060b'; ctx.fillRect(0,0,W,H);
-    ctx.strokeStyle='#ffffff'; ctx.lineWidth=3; ctx.strokeRect(PAD,PADY,BW,H-PADY*2);
-    drawSprite('ball',PAD+BW-30,PADY+6,2);
-    bombs.forEach(b=>{
-      ctx.fillStyle='#e8e8f0'; ctx.fillRect(b.x-5,b.y-5,10,10);
-      ctx.fillStyle='#ff3b30'; ctx.fillRect(b.x-2,b.y-9,4,4);
+    cells.forEach((c,i)=>{
+      const R=rect(i);
+      // socket
+      ctx.fillStyle='#0d0f18'; ctx.fillRect(R.x,R.y,R.w,R.h);
+      ctx.strokeStyle='#20243a'; ctx.lineWidth=2; ctx.strokeRect(R.x,R.y,R.w,R.h);
+      if(c.flash>0){
+        ctx.fillStyle=`rgba(255,220,140,${Math.min(1,c.flash*3)})`; ctx.fillRect(R.x,R.y,R.w,R.h);
+      }
+      if(c.boom>0){
+        ctx.fillStyle=`rgba(255,90,60,${Math.min(1,c.boom*3)})`; ctx.fillRect(R.x,R.y,R.w,R.h);
+      }
+      if(c.type===1){
+        // oxidized copper bulb
+        const p=10;
+        ctx.fillStyle='#3f8f7a'; ctx.fillRect(R.x+p,R.y+p,R.w-p*2,R.h-p*2);
+        ctx.fillStyle='#57b39a'; ctx.fillRect(R.x+p,R.y+p,R.w-p*2,5);
+        ctx.fillStyle='#2b6b5a'; ctx.fillRect(R.x+p+5,R.y+p+10,R.w-p*2-10,R.h-p*2-18);
+        ctx.fillStyle='#8fffd0'; ctx.fillRect(R.x+p+8,R.y+p+14,6,6);
+        ctx.strokeStyle='#8fffd0'; ctx.lineWidth=2;
+        ctx.strokeRect(R.x+p,R.y+p,R.w-p*2,R.h-p*2);
+      } else if(c.type===2){
+        const px=Math.max(3,Math.floor((R.w-16)/8));
+        drawSprite('creeper', R.x+(R.w-px*8)/2, R.y+(R.h-px*8)/2, px);
+      }
     });
-    heart(x,y,9);
-    ctx.fillStyle='#ff3b30'; ctx.font='bold 12px Inter, sans-serif';
-    ctx.fillText('♥'.repeat(hp)+'♡'.repeat(3-hp), PAD+8, H-PADY-8);
-    if(over) banner(hp>0?'ВЫЖИЛ! РЕЙТИНГ 9999 ✓':'GAME OVER — ОСТАЛАСЬ РЕШИМОСТЬ', hp>0?'#2fd6a8':'#ff3b30');
+
+    fx.forEach(f=>{ ctx.globalAlpha=Math.max(0,f.life*2);
+      ctx.fillStyle=f.col; ctx.fillRect(f.x,f.y,3,3); });
+    ctx.globalAlpha=1;
+    ctx.restore();
+
+    if(over) banner(win?'ДОСТИЖЕНИЕ «ЛАМПА АЛАДДИНА» ✓  '+score+' ОЧКОВ'
+                        :'ВРЕМЯ ВЫШЛО — '+got+'/'+need, win?'#ffd27a':'#ff7a45');
   }
   function loop(now){
     const dt=Math.min(.05,(now-last)/1000); last=now;
     if(!over){
-      t-=dt; if(t<=0){ t=0; over=true; setStat('ПОБЕДА! 20 СЕКУНД ВЫЖИЛ'); }
-      const sp=150*dt;
-      if(keys.left)x-=sp; if(keys.right)x+=sp; if(keys.up)y-=sp; if(keys.down)y+=sp;
-      x=Math.max(PAD+10,Math.min(PAD+BW-10,x)); y=Math.max(PADY+12,Math.min(H-PADY-12,y));
-      spawn-=dt;
-      if(spawn<=0){ spawn=Math.max(.14,.42-(20-t)*.012);
-        bombs.push({x:PAD+12+Math.random()*(BW-24), y:PADY, v:70+Math.random()*90+(20-t)*4}); }
-      bombs.forEach(b=>b.y+=b.v*dt);
-      bombs=bombs.filter(b=>{
-        if(Math.abs(b.x-x)<10&&Math.abs(b.y-y)<11){ hp--; if(hp<=0){over=true;setStat('ПРОИГРЫШ');} return false; }
-        return b.y<H-PADY;
+      t-=dt; shake=Math.max(0,shake-dt*40);
+      cells.forEach(c=>{
+        c.flash=Math.max(0,c.flash-dt); c.boom=Math.max(0,c.boom-dt);
+        if(c.type){ c.life-=dt; if(c.life<=0){ if(c.type===1) combo=0; c.type=0; } }
       });
-      if(!over) setStat(`HP ${hp}/3  ·  ДЕРЖИСЬ ${t.toFixed(1)}С`);
+      fx.forEach(f=>{ f.x+=f.vx*dt; f.y+=f.vy*dt; f.vy+=520*dt; f.life-=dt });
+      fx=fx.filter(f=>f.life>0);
+      spawn-=dt;
+      if(spawn<=0){ spawn=Math.max(.2,.62-(30-t)*.013); spawnOne(); if(t<18&&Math.random()<.4) spawnOne(); }
+      if(t<=0){ t=0; over=true; setStat('ВРЕМЯ ВЫШЛО — '+got+'/'+need); }
+      if(!over) setStat(`СОСКОБЛЕНО ${got}/${need} · КОМБО x${combo} · ${t.toFixed(1)}С`);
+    }
+    draw(); raf=requestAnimationFrame(loop);
+  }
+  function hit(e){
+    if(over)return;
+    const r=cv.getBoundingClientRect(), s=cv.width/r.width;
+    const mx=(e.clientX-r.left)*s, my=(e.clientY-r.top)*s;
+    for(let i=0;i<N;i++){
+      const R=rect(i);
+      if(mx>=R.x&&mx<=R.x+R.w&&my>=R.y&&my<=R.y+R.h){
+        if(cells[i].type===1){
+          got++; combo++; bestCombo=Math.max(bestCombo,combo);
+          score+=10+combo*5;
+          cells[i].type=0; cells[i].flash=.35;
+          burst(R.x+R.w/2,R.y+R.h/2,'#8fffd0',10);
+          if(got>=need){ over=true; win=true; score+=Math.round(t*10);
+            setStat('ПОБЕДА! ЛАМПА СВЕТИТ НА 15 · '+score+' ОЧКОВ'); }
+        } else if(cells[i].type===2){
+          t=Math.max(0,t-3.5); combo=0; shake=14;
+          cells[i].type=0; cells[i].boom=.4;
+          burst(R.x+R.w/2,R.y+R.h/2,'#5bbb5b',18);
+        }
+        return;
+      }
+    }
+  }
+  cv.addEventListener('pointerdown',hit);
+  raf=requestAnimationFrame(loop);
+  return { dpad:false, hint:'Скобли зелёные лампы — 12 штук. По крипрам НЕ бей: −3,5 секунды.',
+           stop(){ cancelAnimationFrame(raf); cv.removeEventListener('pointerdown',hit); } };
+}
+
+/* ---- 2. Undertale: Mettaton's show, three attack phases ---- */
+function gameSoul(){
+  cv.width=Math.max(240,Math.floor(cv.clientWidth)); cv.height=216;
+  const W=cv.width,H=cv.height;
+  const BW=Math.min(400,W-20), PAD=Math.floor((W-BW)/2), PADY=26;
+  const BY=PADY, BH=H-PADY-12;
+  let x=PAD+BW/2, y=BY+BH-24, hp=20, t=22, shots=[], over=false, raf=0;
+  let last=performance.now(), spawn=0, inv=0, rating=0, shake=0, phase=0;
+  const keys={up:0,down:0,left:0,right:0};
+  const PHASES=[{n:'БОМБЫ МЕТТАТОНА',c:'#ffcf00'},{n:'КОСТИ ПАПИРУСА',c:'#cfd5f0'},{n:'ФИНАЛЬНОЕ ШОУ',c:'#ff3b30'}];
+
+  function heart(cx,cy,s,a){
+    ctx.globalAlpha=a; ctx.fillStyle='#ff3b30';
+    ctx.beginPath(); ctx.moveTo(cx,cy+s*.75);
+    ctx.bezierCurveTo(cx-s,cy-s*.1,cx-s*.55,cy-s*.9,cx,cy-s*.35);
+    ctx.bezierCurveTo(cx+s*.55,cy-s*.9,cx+s,cy-s*.1,cx,cy+s*.75);
+    ctx.fill(); ctx.globalAlpha=1;
+  }
+  function drawBone(s){
+    ctx.fillStyle='#f2f4ff';
+    ctx.fillRect(s.x-s.w/2,s.y-s.h/2,s.w,s.h);
+    if(s.w>s.h){ ctx.fillRect(s.x-s.w/2-3,s.y-s.h/2-3,5,s.h+6); ctx.fillRect(s.x+s.w/2-2,s.y-s.h/2-3,5,s.h+6); }
+    else       { ctx.fillRect(s.x-s.w/2-3,s.y-s.h/2-3,s.w+6,5); ctx.fillRect(s.x-s.w/2-3,s.y+s.h/2-2,s.w+6,5); }
+  }
+  function spawnShot(){
+    const prog=(22-t)/22;
+    if(phase===0||(phase===2&&Math.random()<.5)){
+      shots.push({kind:'bomb', x:PAD+14+Math.random()*(BW-28), y:BY-6,
+        vx:0, vy:95+Math.random()*95+prog*110, w:11,h:11});
+    } else {
+      const fromLeft=Math.random()<.5, v=135+Math.random()*95+prog*90;
+      shots.push({kind:'bone', x:fromLeft?PAD-26:PAD+BW+26,
+        y:BY+16+Math.random()*(BH-32), vx:fromLeft?v:-v, vy:0, w:30,h:9});
+    }
+  }
+  function draw(){
+    const sx=shake>0?(Math.random()-.5)*shake:0;
+    ctx.fillStyle='#05060b'; ctx.fillRect(0,0,W,H);
+    ctx.save(); ctx.translate(sx,0);
+    // show header
+    ctx.fillStyle=PHASES[phase].c; ctx.font='bold 10px Inter, sans-serif';
+    ctx.fillText('ШОУ: '+PHASES[phase].n, PAD, 15);
+    ctx.textAlign='right'; ctx.fillStyle='#ffcf00';
+    ctx.fillText('РЕЙТИНГ '+Math.round(rating), PAD+BW, 15); ctx.textAlign='left';
+    // box
+    ctx.strokeStyle='#ffffff'; ctx.lineWidth=3; ctx.strokeRect(PAD,BY,BW,BH);
+    drawSprite('ball',PAD+BW-28,BY+6,2);
+    shots.forEach(s=>{
+      if(s.kind==='bone') drawBone(s);
+      else { ctx.fillStyle='#e8e8f0'; ctx.fillRect(s.x-5.5,s.y-5.5,11,11);
+             ctx.fillStyle='#ff3b30'; ctx.fillRect(s.x-2,s.y-9,4,4); }
+    });
+    heart(x,y,9, inv>0?(Math.sin(inv*35)>0?.3:1):1);
+    // hp bar
+    ctx.fillStyle='#45121a'; ctx.fillRect(PAD,H-9,BW,6);
+    ctx.fillStyle='#ffcf00'; ctx.fillRect(PAD,H-9,BW*Math.max(0,hp)/20,6);
+    ctx.restore();
+    if(over) banner(hp>0?'ВЫЖИЛ! РЕЙТИНГ '+Math.round(rating)+' ✓':'GAME OVER — НО ОСТАЛАСЬ РЕШИМОСТЬ',
+                    hp>0?'#2fd6a8':'#ff3b30');
+  }
+  function loop(now){
+    const dt=Math.min(.05,(now-last)/1000); last=now;
+    if(!over){
+      t-=dt; inv=Math.max(0,inv-dt); shake=Math.max(0,shake-dt*50);
+      rating+=dt*42;
+      phase = t>15?0 : t>8?1 : 2;
+      const sp=168*dt;
+      if(keys.left)x-=sp; if(keys.right)x+=sp; if(keys.up)y-=sp; if(keys.down)y+=sp;
+      x=Math.max(PAD+10,Math.min(PAD+BW-10,x)); y=Math.max(BY+11,Math.min(BY+BH-11,y));
+      spawn-=dt;
+      if(spawn<=0){ spawn=Math.max(.13,.40-(22-t)*.011); spawnShot(); }
+      shots.forEach(s=>{ s.x+=s.vx*dt; s.y+=s.vy*dt });
+      shots=shots.filter(s=>{
+        if(inv<=0 && Math.abs(s.x-x)<s.w/2+7 && Math.abs(s.y-y)<s.h/2+8){
+          hp-=4; inv=1.1; shake=12; rating=Math.max(0,rating-60);
+          if(hp<=0){ over=true; setStat('ПРОИГРЫШ — HP 0'); }
+          return false;
+        }
+        return s.x>PAD-50 && s.x<PAD+BW+50 && s.y<BY+BH+30;
+      });
+      if(t<=0&&!over){ t=0; over=true; rating+=400; setStat('ПОБЕДА! РЕЙТИНГ '+Math.round(rating)); }
+      if(!over) setStat(`HP ${Math.max(0,hp)}/20 · ${PHASES[phase].n} · ${t.toFixed(1)}С`);
     }
     draw(); raf=requestAnimationFrame(loop);
   }
   raf=requestAnimationFrame(loop);
-  return { dpad:true, hint:'Уворачивайся 20 секунд. Стрелки / WASD или кнопки.',
+  return { dpad:true, hint:'Три фазы атак, 22 секунды. Стрелки / WASD или кнопки.',
     key(d,down){ if(d in keys) keys[d]=down?1:0; },
     stop(){ cancelAnimationFrame(raf); } };
 }
 
-/* ---- 3. Pac-Man: eat all the dots ---- */
+/* ---- 3. Pac-Man: dots, energizers, the cherry and two ghosts ---- */
 function gamePac(){
   const MAZE=[
     '###########','#.........#','#.##.#.##.#','#.........#',
     '#.##.#.##.#','#.........#','#.##.#.##.#','#.........#','###########'];
   const COLS=11, ROWS=9;
-  let cs;
-  (function(){ cv.width=Math.max(240,Math.floor(cv.clientWidth));
-    cs=Math.max(14,Math.min(34,Math.floor((cv.width-8)/COLS)));
-    cv.height=ROWS*cs+8; })();
-  const W=cv.width,H=cv.height, OX=Math.floor((W-COLS*cs)/2), OY=4;
+  cv.width=Math.max(240,Math.floor(cv.clientWidth));
+  const cs=Math.max(14,Math.min(34,Math.floor((cv.width-8)/COLS)));
+  cv.height=ROWS*cs+30;
+  const W=cv.width,H=cv.height, OX=Math.floor((W-COLS*cs)/2), OY=24;
   const open=(c,r)=> r>=0&&r<ROWS&&c>=0&&c<COLS&&MAZE[r][c]==='.';
-  let dots=new Set(), score=0;
-  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++) if(open(c,r)) dots.add(c+','+r);
-  let pac={c:5,r:7}, dir='left', want='left', ghost={c:5,r:1}, gdir='down';
-  dots.delete('5,7');
-  let total=dots.size, over=false, win=false, raf=0, last=performance.now(), pt=0, gt=0, mouth=0;
-
   const cx=c=>OX+c*cs+cs/2, cy=r=>OY+r*cs+cs/2;
   const DIRS={left:[-1,0],right:[1,0],up:[0,-1],down:[0,1]};
+
+  const POWERS=new Set(['1,1','9,1','1,7','9,7']);
+  let dots=new Set();
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)
+    if(open(c,r)&&!POWERS.has(c+','+r)) dots.add(c+','+r);
+  const START={c:5,r:7};
+  dots.delete(START.c+','+START.r);
+  const totalDots=dots.size;
+
+  let pac={...START}, dir='left', want='left';
+  const mk=(c,r,col,name)=>({c,r,home:{c,r},dir:'up',col,name,blue:0,eaten:0});
+  let ghosts=[mk(5,1,'#ff3b30','Блинки'), mk(9,3,'#ffb8de','Пинки')];
+  let score=0, lives=3, fright=0, chain=0, cherry=null, cherryDone=false;
+  let over=false, win=false, raf=0, last=performance.now(), pt=0, gt=0, mouth=0, msg='', msgT=0, pause=0;
+
+  function reset(){
+    pac={...START}; dir='left'; want='left';
+    ghosts.forEach(g=>{ g.c=g.home.c; g.r=g.home.r; g.blue=0 });
+    fright=0; pause=.7;
+  }
+  function flash(s){ msg=s; msgT=1.3 }
 
   function step(){
     const w=DIRS[want]; if(open(pac.c+w[0],pac.r+w[1])) dir=want;
     const d=DIRS[dir];
-    if(open(pac.c+d[0],pac.r+d[1])){ pac.c+=d[0]; pac.r+=d[1]; }
+    if(open(pac.c+d[0],pac.r+d[1])){ pac.c+=d[0]; pac.r+=d[1] }
     const k=pac.c+','+pac.r;
-    if(dots.has(k)){ dots.delete(k); score+=10; }
-    if(!dots.size){ over=true; win=true; setStat('ПОБЕДА! ВСЕ ТОЧКИ СЪЕДЕНЫ'); }
+    if(dots.has(k)){ dots.delete(k); score+=10;
+      if(!cherry&&!cherryDone&&totalDots-dots.size>=14){ cherry={c:5,r:3,life:9}; flash('ВИШНЯ!') } }
+    if(POWERS.has(k)){ POWERS.delete(k); score+=50; fright=6.5; chain=0;
+      ghosts.forEach(g=>{ if(!g.eaten) g.blue=6.5 }); flash('ЭНЕРГЕТИК! ЛОВИ ПРИЗРАКОВ'); }
+    if(cherry&&cherry.c===pac.c&&cherry.r===pac.r){ cherry=null; cherryDone=true; score+=100; flash('+100 ВИШНЯ'); }
+    if(!dots.size&&!POWERS.size){ over=true; win=true; setStat('ПОБЕДА! '+score+' ОЧКОВ'); }
   }
-  function gstep(){
-    let best=null,bd=1e9;
+  function gstep(g){
+    let best=null,bd=g.blue>0?-1e9:1e9;
     for(const [k,[dc,dr]] of Object.entries(DIRS)){
-      if(!open(ghost.c+dc,ghost.r+dr))continue;
-      const rev=(dc===-DIRS[gdir][0]&&dr===-DIRS[gdir][1]);
-      const dist=Math.hypot(ghost.c+dc-pac.c,ghost.r+dr-pac.r)+(rev?3.5:0)+Math.random()*.6;
-      if(dist<bd){bd=dist;best=k}
+      if(!open(g.c+dc,g.r+dr))continue;
+      const rev=(dc===-DIRS[g.dir][0]&&dr===-DIRS[g.dir][1]);
+      let dist=Math.hypot(g.c+dc-pac.c,g.r+dr-pac.r)+Math.random()*.6;
+      if(g.blue>0){ dist-=rev?3.5:0; if(dist>bd){bd=dist;best=k} }
+      else { dist+=rev?3.5:0; if(dist<bd){bd=dist;best=k} }
     }
-    if(best){ gdir=best; ghost.c+=DIRS[best][0]; ghost.r+=DIRS[best][1]; }
+    if(best){ g.dir=best; g.c+=DIRS[best][0]; g.r+=DIRS[best][1] }
+  }
+  function touch(){
+    ghosts.forEach(g=>{
+      if(g.c!==pac.c||g.r!==pac.r)return;
+      if(g.blue>0){ chain++; const pts=100*Math.pow(2,Math.min(4,chain));
+        score+=pts; g.blue=0; g.c=g.home.c; g.r=g.home.r; flash('+'+pts); }
+      else if(!over){ lives--; flash('ОЙ!');
+        if(lives<=0){ over=true; setStat('ПРОИГРЫШ — '+score+' ОЧКОВ'); } else reset(); }
+    });
+  }
+  function drawGhost(g){
+    const gx=cx(g.c), gy=cy(g.r), gr=cs*.4;
+    const blue=g.blue>0, blink=blue&&g.blue<1.8&&Math.sin(g.blue*22)>0;
+    ctx.fillStyle=blue?(blink?'#ffffff':'#2a44ff'):g.col;
+    ctx.beginPath(); ctx.arc(gx,gy-gr*.15,gr,Math.PI,0);
+    ctx.lineTo(gx+gr,gy+gr*.7);
+    for(let i=0;i<3;i++){ ctx.lineTo(gx+gr-gr*2/3*(i+.5), gy+gr*(i%2?.7:.35)); }
+    ctx.lineTo(gx-gr,gy+gr*.7); ctx.closePath(); ctx.fill();
+    if(blue&&!blink){
+      ctx.fillStyle='#fff';
+      ctx.fillRect(gx-gr*.5,gy-gr*.3,gr*.3,gr*.3); ctx.fillRect(gx+gr*.2,gy-gr*.3,gr*.3,gr*.3);
+    } else if(!blue){
+      ctx.fillStyle='#fff'; ctx.beginPath();
+      ctx.arc(gx-gr*.35,gy-gr*.2,gr*.27,0,7); ctx.arc(gx+gr*.35,gy-gr*.2,gr*.27,0,7); ctx.fill();
+      const [dx,dy]=DIRS[g.dir]; ctx.fillStyle='#1b2ba8'; ctx.beginPath();
+      ctx.arc(gx-gr*.35+dx*gr*.1,gy-gr*.2+dy*gr*.1,gr*.13,0,7);
+      ctx.arc(gx+gr*.35+dx*gr*.1,gy-gr*.2+dy*gr*.1,gr*.13,0,7); ctx.fill();
+    }
   }
   function draw(){
     ctx.fillStyle='#05060b'; ctx.fillRect(0,0,W,H);
-    for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
-      if(MAZE[r][c]==='#'){
-        ctx.fillStyle='#1b2ba8'; ctx.fillRect(OX+c*cs+1,OY+r*cs+1,cs-2,cs-2);
-        ctx.fillStyle='#3246dd'; ctx.fillRect(OX+c*cs+1,OY+r*cs+1,cs-2,2);
-      }
+    // hud
+    ctx.font='bold 11px Inter, sans-serif'; ctx.fillStyle='#ffcf00';
+    ctx.fillText('ОЧКИ '+score, OX, 16);
+    ctx.textAlign='center'; ctx.fillStyle=msgT>0?'#ffffff':'#565d7d';
+    ctx.fillText(msgT>0?msg:'', W/2, 16); ctx.textAlign='left';
+    ctx.textAlign='right'; ctx.fillStyle='#ffcf00';
+    ctx.fillText('◖'.repeat(Math.max(0,lives)), OX+COLS*cs, 16); ctx.textAlign='left';
+    // maze
+    for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++) if(MAZE[r][c]==='#'){
+      ctx.fillStyle='#1b2ba8'; ctx.fillRect(OX+c*cs+1,OY+r*cs+1,cs-2,cs-2);
+      ctx.fillStyle='#3246dd'; ctx.fillRect(OX+c*cs+1,OY+r*cs+1,cs-2,2);
     }
     ctx.fillStyle='#ffd9a0';
     dots.forEach(k=>{ const [c,r]=k.split(',').map(Number);
-      ctx.beginPath(); ctx.arc(cx(c),cy(r),Math.max(2,cs*.11),0,7); ctx.fill(); });
-    // pac
+      ctx.beginPath(); ctx.arc(cx(c),cy(r),Math.max(2,cs*.1),0,7); ctx.fill() });
+    const pulse=1+Math.sin(mouth*1.6)*.18;
+    POWERS.forEach(k=>{ const [c,r]=k.split(',').map(Number);
+      ctx.fillStyle='#ffffff'; ctx.beginPath(); ctx.arc(cx(c),cy(r),cs*.24*pulse,0,7); ctx.fill() });
+    if(cherry){
+      const X=cx(cherry.c), Y=cy(cherry.r), rr=cs*.19;
+      ctx.strokeStyle='#4fae3a'; ctx.lineWidth=2;
+      ctx.beginPath(); ctx.moveTo(X-rr,Y-rr*.3); ctx.quadraticCurveTo(X,Y-rr*2.4,X+rr,Y-rr*.3); ctx.stroke();
+      ctx.fillStyle='#e8241f';
+      ctx.beginPath(); ctx.arc(X-rr*.9,Y+rr*.5,rr,0,7); ctx.fill();
+      ctx.beginPath(); ctx.arc(X+rr*.9,Y+rr*.5,rr,0,7); ctx.fill();
+      ctx.fillStyle='rgba(255,255,255,.75)';
+      ctx.beginPath(); ctx.arc(X-rr*1.2,Y+rr*.2,rr*.26,0,7); ctx.fill();
+    }
     const a=Math.abs(Math.sin(mouth))*0.5+0.06;
     const rot={right:0,down:Math.PI/2,left:Math.PI,up:-Math.PI/2}[dir];
     ctx.save(); ctx.translate(cx(pac.c),cy(pac.r)); ctx.rotate(rot);
     ctx.fillStyle='#ffcf00'; ctx.beginPath(); ctx.moveTo(0,0);
     ctx.arc(0,0,cs*.42,a,Math.PI*2-a); ctx.closePath(); ctx.fill(); ctx.restore();
-    // ghost
-    const gx=cx(ghost.c), gy=cy(ghost.r), gr=cs*.4;
-    ctx.fillStyle='#ff3b30'; ctx.beginPath();
-    ctx.arc(gx,gy-gr*.15,gr,Math.PI,0); ctx.lineTo(gx+gr,gy+gr*.75); ctx.lineTo(gx-gr,gy+gr*.75);
-    ctx.closePath(); ctx.fill();
-    ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(gx-gr*.35,gy-gr*.2,gr*.26,0,7); ctx.arc(gx+gr*.35,gy-gr*.2,gr*.26,0,7); ctx.fill();
+    ghosts.forEach(drawGhost);
     if(over) banner(win?'ПОБЕДА! '+score+' ОЧКОВ ✓':'ПОЙМАЛИ! '+score+' ОЧКОВ', win?'#ffcf00':'#ff3b30');
   }
   function loop(now){
-    const dt=(now-last)/1000; last=now; mouth+=dt*9;
+    const dt=Math.min(.05,(now-last)/1000); last=now; mouth+=dt*9;
     if(!over){
-      pt+=dt; gt+=dt;
-      if(pt>=.15){ pt=0; step(); }
-      if(gt>=.23){ gt=0; gstep(); }
-      if(ghost.c===pac.c&&ghost.r===pac.r){ over=true; setStat('ПРОИГРЫШ — ПРИЗРАК ДОГНАЛ'); }
-      if(!over) setStat(`ОЧКИ ${score}  ·  ТОЧЕК ${dots.size}/${total}`);
+      msgT=Math.max(0,msgT-dt);
+      if(pause>0){ pause-=dt; }
+      else{
+        if(fright>0){ fright-=dt; ghosts.forEach(g=>{ if(g.blue>0) g.blue=Math.max(0,g.blue-dt) }); if(fright<=0) chain=0; }
+        if(cherry){ cherry.life-=dt; if(cherry.life<=0){ cherry=null; cherryDone=true } }
+        pt+=dt; gt+=dt;
+        if(pt>=.145){ pt=0; step(); touch(); }
+        const gi=fright>0?.33:.21;
+        if(gt>=gi){ gt=0; ghosts.forEach(gstep); touch(); }
+      }
+      if(!over) setStat(`ОЧКИ ${score} · ЖИЗНИ ${lives} · ТОЧЕК ${dots.size+POWERS.size}/${totalDots+4}`);
     }
     draw(); raf=requestAnimationFrame(loop);
   }
   raf=requestAnimationFrame(loop);
-  return { dpad:true, hint:'Съешь все точки и не попадись Блинки.',
+  return { dpad:true, hint:'Энергетики в углах делают призраков съедобными. Вишня = 100 очков. 3 жизни.',
     key(d,down){ if(down) want=d; },
     stop(){ cancelAnimationFrame(raf); } };
 }
@@ -587,8 +782,10 @@ const MINIS={
   pac :{title:'МИНИ-ИГРА: СЪЕШЬ ВСЕ ТОЧКИ', run:gamePac}
 };
 
+let placeholderRaf=0;
 function launch(key){
   stopGame();
+  cancelAnimationFrame(placeholderRaf);
   game=MINIS[key].run();
   $('dpad').hidden=!game.dpad;
   $('mhint').textContent=game.hint||'';
@@ -643,7 +840,9 @@ function render(){
     $('mstart').textContent='▶ Старт';
     $('mhint').textContent='';
     $('dpad').hidden=true;
-    requestAnimationFrame(()=>{ cv.width=Math.max(240,Math.floor(cv.clientWidth)); cv.height=180;
+    cancelAnimationFrame(placeholderRaf);
+    placeholderRaf=requestAnimationFrame(()=>{ if(game)return;
+      cv.width=Math.max(240,Math.floor(cv.clientWidth)); cv.height=180;
       ctx.fillStyle='#05060b'; ctx.fillRect(0,0,cv.width,cv.height);
       drawSprite('pika',cv.width/2-32,cv.height/2-28,4);
       ctx.fillStyle='#8e95b4'; ctx.font='12px Inter, sans-serif'; ctx.textAlign='center';
